@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一筆の導き</title>
+<meta name="claude:search" content="平らな道を走る13を、なぞった光の線で弾幕から守り、天界の使徒たちを倒していく横スクロールアクション。13は二丁拳銃と大鎌を自動で使い分けて戦い、引いた線は盾になって弾を敵へ跳ね返し、丸や山形やZの記号を描くと必殺技が出る。物語つきの全6ステージ。片手で遊べるドット絵のゲーム。">
+<meta name="description" content="線をなぞって13を導く、ドット絵の横スクロールアクション。盾で弾を跳ね返し、寸前の短い線で大反撃。六人の使徒が待つ全6ステージ。">
+<meta property="og:title" content="一筆の導き"><meta property="og:description" content="線をなぞって13を導く、ドット絵の横スクロールアクション。盾で弾を跳ね返し、寸前の短い線で大反撃。六人の使徒が待つ全6ステージ。"><meta property="og:type" content="website"><meta property="og:url" content="https://zawasuo-crypto.github.io/hitofude/"><meta property="og:image" content="https://zawasuo-crypto.github.io/hitofude/howto.jpg">
+<meta name="theme-color" content="#160c18">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#160c18;color:#fff6e3;font:400 17px/1.6 DotGothic16,'Hiragino Sans','Yu Gothic',sans-serif;overflow:hidden;overscroll-behavior:none}
+main{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+canvas{image-rendering:pixelated;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.m{font-weight:400}
+button{font:inherit;color:#fff6e3;border:3px solid #d9b56a;min-height:46px;padding:8px 16px;background:#2b1626;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd976;outline-offset:2px}
+#stop{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:46px;padding:0;display:none;background:#160c18b0}.play #stop{display:block}
+#call{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:clamp(34px,11vw,54px);line-height:1.15;pointer-events:none;opacity:0;-webkit-text-stroke:7px #160c18;paint-order:stroke fill}
+#stages.many{gap:6px;width:100%;align-items:center}#stages.many span{font-size:14px;white-space:nowrap}.many button{flex:1;padding-left:0!important;padding-right:0!important;font-size:min(15px,3.9vw)!important;min-width:0;white-space:nowrap}
+#hint{position:absolute;left:14px;right:14px;bottom:max(92px,calc(78px + env(safe-area-inset-bottom)));text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;font-size:17px;text-shadow:0 0 6px #160c18,0 0 6px #160c18,0 2px 2px #160c18,0 0 14px #160c18}#hint.on{opacity:1}
+.panel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));text-align:center;overflow:auto}
+.panel>*{width:min(100%,380px);margin:0;flex:none}
+.title #title,.over #over,.pause #pause{display:flex}
+#title{justify-content:flex-end;background:linear-gradient(#160c1800 34%,#160c18e6 62%,#160c18)}
+#over,#pause{justify-content:center;background:#160c18d9}
+h1{font-size:clamp(44px,14.5vw,60px);line-height:1.1;letter-spacing:.04em;text-shadow:0 4px 0 #6b1420,4px 0 0 #160c18,-4px 0 0 #160c18,0 -4px 0 #160c18}
+h2{font-size:38px;line-height:1.2}
+.how{display:grid;gap:4px;font-size:clamp(13px,3.8vw,15px)}.how b{color:#ffd976}
+.go{background:#ffd24a;color:#2b1108;border:0;font-size:23px;min-height:62px;box-shadow:inset 0 -6px 0 #a8681c}.go:active{transform:translateY(2px)}
+.row{display:flex;gap:10px}.row button{flex:1}
+.fine{font-size:13px;font-weight:400;color:#d8c3b0}
+#res{font-size:clamp(50px,17vw,70px);line-height:1.05;color:#ffd976}#res small{font-size:.42em}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#d9b56a50;border:1px solid #d9b56a50}#stats div:last-child{grid-column:1/-1}#stats div{background:#2b1626;padding:9px;font-size:13px}#stats b{display:block;font-size:25px;line-height:1.25}
+#tskip{display:none;position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);background:#160c18b0;font-size:14px}.play #tskip.on{display:block}#line{white-space:pre-line}
+#talk{position:absolute;inset:0;display:none;cursor:pointer;z-index:4}.story #talk{display:block}#talk.gone>*{opacity:0;pointer-events:none;transition:opacity .35s}#dark{position:absolute;inset:0;background:#08040a;opacity:0;pointer-events:none;z-index:5}#skip{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:#160c18b0}#box{position:absolute;left:12px;right:12px;bottom:max(20px,calc(12px + env(safe-area-inset-bottom)));max-width:560px;margin:auto;min-height:132px;display:flex;gap:12px;padding:12px 14px;background:#170b1cf0;border:3px solid #d9b56a;box-shadow:0 0 0 3px #170b1c}#face{position:static;flex:none;width:clamp(64px,20.5vw,80px);height:clamp(64px,20.5vw,80px);background:#3d2350;border:2px solid #8a4a1c}#who{font-weight:400;font-size:16px}#line{margin:2px 0 0;font-size:clamp(16px,4.9vw,19px);line-height:1.55}#line.mad{font-size:clamp(22px,6.6vw,26px);word-break:keep-all;line-height:1.35;color:#ff6e55}#more{position:absolute;right:12px;bottom:4px;font-style:normal;font-size:15px;color:#ffd24a}
+.row button{padding:8px 6px;font-size:clamp(13px,3.9vw,17px);flex:1 1 auto;white-space:nowrap}
+#game #talep.on{display:flex;justify-content:safe center;gap:18px;background:#170b1cf5;z-index:5}#tales{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tales .wide{grid-column:1/-1}#tales button{min-height:50px;font-size:17px}#tales button:disabled{opacity:.4}@media(max-height:680px){#game #talep.on{gap:10px}#tales{gap:7px}#tales button{min-height:38px;font-size:15px;padding-top:4px;padding-bottom:4px}}
+#game #setp.on{display:flex;justify-content:center;gap:20px;background:#170b1cf5;z-index:5}.opt{display:flex;align-items:center;gap:10px;font-size:18px}.opt span{width:3em;text-align:left}.opt button{flex:1;min-height:52px;padding:8px 4px;font-size:16px;white-space:nowrap}.opt button[aria-pressed=true]{background:#ffd24a;color:#2b1108;border-color:#fff2a4}.opt button[aria-pressed=false]{opacity:.65}
+#game #howp.on{display:flex;justify-content:center;background:#170b1c;z-index:5}#howp video{flex:0 1 auto;min-height:0;width:auto;max-width:100%;max-height:calc(100% - 78px);aspect-ratio:9/16;background:#000}
+</style></head>
+<body><main id="game" class="title">
+<canvas id="view" aria-label="ゲーム画面"></canvas>
+<button id="stop" aria-label="一時停止">Ⅱ</button>
+<button id="tskip">練習をとばす</button>
+<div id="call" class="m" aria-hidden="true"></div><div id="hint" role="status"></div>
+<section id="title" class="panel">
+<h1 class="m">一筆の導き</h1>
+<div class="how"><span><b>線は盾。引いた直後は弾を跳ね返す</b></span><span><b>寸前に短い線</b>：突進と地を走る刃に反撃</span><span><b>13から上へなぞる</b>：無敵で駆け上がり急降下（線のゲージを大きく使う）</span><span><b>○ ∨ Z を描く</b>：必殺技（攻撃は自動）</span></div>
+<button id="start" class="go m">はじめる</button>
+<div class="row" id="stages" style="display:none"></div>
+<div class="row"><button id="howb">遊び方動画</button><button id="drill">練習</button><button id="tale">物語</button><button id="set">設定</button></div>
+<p id="best" class="fine"></p>
+<p class="fine">#コンパス【戦闘摂理解析システム】の非公式ファンゲームです。</p>
+</section>
+<section id="talk" role="dialog" aria-label="会話"><button id="skip">とばす</button><div id="box"><canvas id="face" width="40" height="40" aria-hidden="true"></canvas><div><b id="who"></b><p id="line"></p></div><i id="more" aria-hidden="true">▼</i></div></section>
+<div id="dark" aria-hidden="true"></div>
+<section id="setp" class="panel" role="dialog" aria-label="設定"><h2 class="m">設定</h2><div class="opt"><span>音</span><button id="snd">ON</button><button id="sndx">OFF</button></div><div class="opt"><span>物語</span><button id="once">初回だけ</button><button id="every">毎回</button></div><button id="setx" class="go m">とじる</button></section>
+<section id="talep" class="panel" role="dialog" aria-label="物語"><h2 class="m">物語</h2><div id="tales"></div><button id="talex" class="go m">とじる</button></section>
+<section id="howp" class="panel" role="dialog" aria-label="遊び方動画"><video id="howv" src="howto.mp4" poster="howto.jpg" controls playsinline preload="none"></video><button id="howx" class="go m">とじる</button></section>
+<section id="over" class="panel"><h2 id="head" class="m"></h2><div id="res" class="m"></div><div id="rec" class="m" style="color:#ffd976"></div><div id="stats"></div><button id="again" class="go m">もう一度</button><button id="redo">もう一度</button><button id="home">タイトル</button></section>
+<section id="pause" class="panel"><h2 class="m">一時停止中</h2><button id="resume" class="go m">つづける</button><button id="quit">やめる</button></section>
+</main>
+<script src="sound.js"></script><script src="art.js"></script><script src="motion.js"></script><script src="pixel.js"></script><script src="chibi.js"></script><script src="waves.js"></script><script src="juice.js"></script><script src="game.js"></script><script src="fair.js"></script><script src="twin.js"></script><script src="bell.js"></script><script src="mirror.js"></script><script src="exec.js"></script><script src="heaven.js"></script><script src="rend.js"></script><script src="story.js"></script><script src="tutor.js"></script><script>addEventListener("load",()=>{for(const i of [3,4,1,2]){const l=document.createElement("link");l.rel="prefetch";l.href="bgm"+i+".js";document.head.append(l)}})</script></body></html>
