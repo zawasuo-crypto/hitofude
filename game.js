@@ -135,10 +135,9 @@ function gunShot(K,ok){
  if(S.fly&&e){const u=(S.hit-GUN.flip)/(GUN.n-GUN.flip),ey=mid(e);S.ex=[...GUN.echo];S.e=e;S.l.at(-1).w=1.35+u*.9;fx.push({k:'x',x:e.x,y:ey,t:0,d:.26,a:-a});burst(e.x,ey,12+u*14|0,['#fff','#ffd24a','#ff4246'],460,6)}
  snd.play('mark',S.i+2);shake=Math.max(shake,S.fly?.45+(S.hit-GUN.flip)*.07:.4);freeze=S.fly?.06+(S.hit===GUN.n?.05:0):.05;zoom=Math.max(zoom,1.05+S.i*.007);if(S.i>6&&!calm)J.lines=.35;buzz(18)
 }
-// 月を背に回る。まわりを暗く落として、二人と敵だけを浮かび上がらせる
+// 滞空中は、まわりを暗く落として二人と敵だけを浮かび上がらせる
 function airBack(){
  const S=A.atk&&A.atk.gun,v=S&&S.air;if(!(v>0))return;const k=ease(v);c.globalAlpha=.62*k;c.fillStyle='#14081c';c.fillRect(cam.x-60,cam.y-60,VW+120,VH+120)
- const x=A.x-14,y=A.y-S.top-66,r=(118+S.ft*9)*Math.min(1,.55+.45*k);c.globalAlpha=k;for(const [q,col] of [[r+16,'#5a1024'],[r+7,'#a3161f'],[r,'#ff4246']]){c.fillStyle=col;c.beginPath();c.arc(x,y,q,0,TAU);c.fill()}
  c.globalAlpha=1
 }
 // 6発目から：高く跳び、大きな宙返りを1回。滞空したまま、二丁で別々の敵へ撃ち続ける
