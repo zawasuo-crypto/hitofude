@@ -96,6 +96,7 @@ function p13(o){
  if(o.heel)leg(1.4,P.lf,false)
  if(swing){const r=o.swing,d=[Math.sin(r),-Math.cos(r)],pv=[mix(sB[0],sF[0],.5)+d[0]*5,mix(sB[1],sF[1],.5)+d[1]*5+2];arm(sB,[pv[0]-d[0]*3,pv[1]-d[1]*3],true);scytheP(t,pv,r,true);arm(sF,[pv[0]+d[0]*2,pv[1]+d[1]*2],false,Math.sin(r)>-.2?1:-1)}
  else if(o.aim!=null){const q=o.kick||0,h=arm(sF,dir(sF,o.aim,9-q*2),false);gunP(t,h,o.aim-q*.35+(o.tw||0))}
+ else if(o.grip!=null)arm(sF,dir(sF,o.grip),false)
  else if(o.wave>0){const k=o.wave,h=[sF[0]+mix(3,-8.6+o.waveA*1.2,k),sF[1]+mix(8,-9.5,k)],e=[mix(sF[0],h[0],.5)-1.6,mix(sF[1],h[1],.5)+2],a=-Math.PI/2+o.waveA*.85,f=(d,l)=>[h[0]+Math.cos(a+d)*l,h[1]+Math.sin(a+d)*l];part(()=>{bar(t(sF),t(e),3.4,3.2,K.skin);bar(t(e),t(h),3.4,4,K.glove);bar(t(h),t(f(0,3)),4,4.4,K.skin);for(const d of [-.5,0,.5])bar(t(f(d,3)),t(f(d,6)),1.6,1.4,K.skin)})}
  else{const h=arm(sF,to(sF,P.hf),false);gunP(t,h,.25+P.lean)}
 }

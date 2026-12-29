@@ -75,6 +75,8 @@ function rustArt(){if(!(A.rust>0)||state!=='play')return;const n=12;for(let i=0;
 function rustHud(X){if(!(A.rust>0))return;const k=clamp(A.rust/RUST.time,0,1);chain(X+4,50.5,X+4+162*k,50.5,0,'#f3b8f0',.95)}
 const exeE={}
 // 処刑人：頭巾の大男。割れた光輪と、鉄の羽、赤い刃の大斧
+// 大斧。原点は握る所
+function axeArt(h){ln('M0 62L0 -104',INKA,13);ln('M0 62L0 -104','#8a4a1c',7);ln('M-1.5 60L-1.5 -100','#c98670',2);grp([[D('M4 -118C-34 -132 -62 -118 -74 -82C-58 -88 -48 -80 -44 -58C-28 -72 -14 -74 4 -70Z'),h?'#fff':'#cdd6f4','#7b84ac','#fff'],[D('M6 -112L30 -96L6 -78Z'),'#7b84ac','#3a3f62','#cdd6f4']],3);ln('M-20 -126C-46 -124 -64 -108 -73 -83C-58 -88 -49 -80 -45 -61','#ff2a3a',5);fl(ell(-4,-94,7,7),'#ffd24a');fl(ell(-4,-94,3.4,3.4),'#ff2a3a')}
 function execArt(b){
  const R=b.hp<b.max*.45||b.dead,h=b.hit>0,t=b.t,up=b.up||0,sw=b.sw||0;b.ua=(b.ua??0)+(up-(b.ua??0))*.4;const m=mix(mix(-.62,.02,b.ua),-2,sw)
  c.translate(0,Math.sin(t*2)*4)
@@ -85,7 +87,7 @@ function execArt(b){
  grp([[D('M-60 6H60L54 26H-54Z'),'#43363c','#170b1c','#8d6f75']],2.4);fl('M-13 5H13V27H-13Z','#ffd24a');fl('M-7 10H7V22H-7Z','#74181d')
  grp([[D('M-36 -36C-44 -84 -20 -104 0 -110C20 -104 44 -84 36 -36C20 -24 -20 -24 -36 -36Z'),h?'#fff':'#8e1a22','#4a1020','#e8443a']],3);fl('M-27 -72H17V-54H-27Z','#1a0a1c');for(const x of [-18,6]){fl(ell(x,-63,5.6,R?6.4:4),'#ff2a3a');fl(ell(x,-63,2.2,2.6),'#ffe08a')}ln('M-20 -44L-12 -38M-6 -44L-2 -37M10 -44L6 -38','#1a0a1c',3)
  // 大斧
- c.save();c.translate(-60,mix(18,-22,b.ua));c.rotate(m);ln('M0 62L0 -104',INKA,13);ln('M0 62L0 -104','#8a4a1c',7);ln('M-1.5 60L-1.5 -100','#c98670',2);grp([[D('M4 -118C-34 -132 -62 -118 -74 -82C-58 -88 -48 -80 -44 -58C-28 -72 -14 -74 4 -70Z'),h?'#fff':'#cdd6f4','#7b84ac','#fff'],[D('M6 -112L30 -96L6 -78Z'),'#7b84ac','#3a3f62','#cdd6f4']],3);ln('M-20 -126C-46 -124 -64 -108 -73 -83C-58 -88 -49 -80 -45 -61','#ff2a3a',5);fl(ell(-4,-94,7,7),'#ffd24a');fl(ell(-4,-94,3.4,3.4),'#ff2a3a')
+ c.save();c.translate(-60,mix(18,-22,b.ua));c.rotate(m);axeArt(h)
  for(const y of [6,40])grp([[ell(0,y,13,11),h?'#fff':'#c98670','#8d6f75','#fde3d0']],2.4);c.restore()
 }
 const execBossArt=b=>sprite(exeE,b.x,b.y,420,420,220,225,14,(b.hit>0)+b.mode+(b.sw>.5),()=>{c.save();c.rotate(b.mode==='down'?1.15+Math.sin(T*22)*.03:b.mode==='stun'?Math.sin(T*9)*.14:b.dead?b.t0*.5:b.mode==='ram'?.25*Math.min(1,b.mt*1.6):b.mode==='dash'?-.4:0);c.scale(.92,.92);execArt(b);c.restore()})

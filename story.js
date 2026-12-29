@@ -12,6 +12,7 @@ const STORY={
  h6:[['13','おい！！\u200bこんなの反則だろ！！\u200bテストプレイは\u200bちゃんとしたのかよ！！',0,'rage'],['天の目','言ったはずだ。闇の力は効かぬ'],['ファースト','（…なら、私の光で）',1]],
  m6:[['天の目','なぜ落ちこぼれ　堕天使の貴様が…'],['13','さぁな　俺がプリティすぎるからじゃねぇか？']],
  a6:[['13','よし、残るは福引の店主だけだな'],['13','首洗って\u200b待ってろよーーー\u200b！！！！',0,'rage'],['','',0,'dash'],['13','ありがとよ',0,'halt'],['','',0,'off']],
+ end:[['福引係','～～♪',0,'hum'],['','',0,'loom'],['13','よう。旅行、最高だったぜ',0,'yo'],['福引係','……お、お帰りなさいませ',0,'sweat'],['13','土産だ。受け取れよ',0,'gift'],['福引係','…………',0,'gulp'],['','',0,'chop'],['','',0,'thanks']],
  b5:[['処刑人','罪人13。首を差し出せ'],['13','俺より\u200b斬られるべき\u200bやつが\u200bいるだろ！！！！',0,'rage'],['処刑人','…誰だ'],['13','福引の店主だよ。あいつの首が先だ']],
  a5:[['13','ちょっとその斧借りるぜ'],['13','あの店主を輪切りにして盛り付けてやる']],
  a4:[['13','飾るにはデカすぎるな'],['13','なぁ、相棒持ち帰ってリリカにプレゼントしたら喜ぶかな？']],
@@ -28,11 +29,11 @@ const STORY={
  t9:[['13','急ぎ足でわりぃな\nわかりにくかったらタイトルから遊び方動画を見るといいぜ'],['13','こうはしちゃいられねぇ　ハーレムが待ってるんだ！！行くぞ！！相棒！！'],['ファースト','（……ハーレム？）']],
  a1:[['13','……今、線が見えたような。気のせいか'],['ファースト','（危なかった……）']]
 }
-const CUTS={intro:3,lot:4},BEAT={spin:1.75,walk:.75,run:2.1/*走り去ってから、少し間を置く*/,ears:1.7,dash:1.8/*走って止まり、1秒ほど黙って立つ*/,off:1} // 戦闘の外の場面と曲、動きだけの長さ
+const CUTS={intro:3,lot:4,end:4},BEAT={spin:1.75,walk:.75,run:2.1/*走り去ってから、少し間を置く*/,ears:1.7,dash:1.8/*走って止まり、1秒ほど黙って立つ*/,off:1,loom:1.9,chop:3.5,thanks:9} // 戦闘の外の場面と曲、動きだけの長さ
 const WHO={'福引係':'#8fe6dc','天の声':'#ffe672','ファースト':'#ffb09a','13':'#ff6e55','門番':'#b79ad0','福音の鐘':'#ffd24a','鏡の使徒':'#c8f4ff','処刑人':'#f08060','天の目':'#fff2a4','右の射手':'#7fe3ff','左の射手':'#d58ae0'}
 let story=null
 const seen=(()=>{try{return new Set(JSON.parse(localStorage.getItem('dzStory2')||'[]'))}catch{return new Set()}})()
-const LIVE=['intro','lot','b1','b2','a2','b3','a3','b4','a4','b5','a5','b6','h6','m6','a6'] // 今ゲームに出す会話。ほかは台本だけ
+const LIVE=['intro','lot','b1','b2','a2','b3','a3','b4','a4','b5','a5','b6','h6','m6','a6','end'] // 今ゲームに出す会話。ほかは台本だけ
 const unseen=k=>LIVE.includes(k)&&!seen.has(k)
 // 会話を始める。終わったら then
 function tell(ids,then){
@@ -41,7 +42,7 @@ function tell(ids,then){
 function nextLine(go){
  const s=story;if(!go){if(++s.i>=s.q.length){fadeOut();return}if(s.k&&s.q[s.i][0]!==s.k&&CUTS[s.q[s.i][0]]){fadeOut(false,true);return}}
  if(s.view&&/^(dash|off)$/.test(s.q[s.i][4])){nextLine();return} // 走る動きは戦場だけ
- const [k,who,text]=s.q[s.i];s.act=s.q[s.i][4];$('box').style.visibility=who?'':'hidden';const mad=s.act==='rage';$('line').className=mad?'mad':'';$('line').style.fontSize=mad&&text.length>30?'clamp(17px,5.5vw,22px)':'';if(mad&&!calm)$('box').animate([0,-9,8,-7,6,-4,3,0].map((x,i)=>({transform:`translate(${x}px,${i%2?4:-3}px)`})),{duration:480});if(s.act){if(s.act==='trap'&&!s.hush){s.hush=true;snd.fade(.15)}snd.play('fuku',s.act)}s.k=k;s.who=who;s.text=text;s.low=s.q[s.i][3];s.t=0;s.n=0;$('who').textContent=who;$('who').style.color=WHO[who];$('line').setAttribute('aria-label',text);$('line').textContent='';$('more').style.opacity=0;$('face').style.visibility=who==='天の声'?'hidden':''
+ const [k,who,text]=s.q[s.i];s.act=s.q[s.i][4];$('skip').style.visibility=s.act==='chop'||s.act==='thanks'?'hidden':'';if(s.act==='loom'){s.hush=true;snd.fade(.5)}$('box').style.visibility=who?'':'hidden';const mad=s.act==='rage';$('line').className=mad?'mad':'';$('line').style.fontSize=mad&&text.length>30?'clamp(17px,5.5vw,22px)':'';if(mad&&!calm)$('box').animate([0,-9,8,-7,6,-4,3,0].map((x,i)=>({transform:`translate(${x}px,${i%2?4:-3}px)`})),{duration:480});if(s.act){if(s.act==='trap'&&!s.hush){s.hush=true;snd.fade(.15)}snd.play('fuku',s.act)}s.k=k;s.who=who;s.text=text;s.low=s.q[s.i][3];s.t=0;s.n=0;$('who').textContent=who;$('who').style.color=WHO[who];$('line').setAttribute('aria-label',text);$('line').textContent='';$('more').style.opacity=0;$('face').style.visibility=who==='天の声'?'hidden':''
 }
 // 物語の終わり：言葉を消し、ゆっくり暗くして、間を置いてから次の場面を開く。戦闘中の会話には入れない
 const FADE={out:1,hold:.8,open:.9},QUICK={out:.3,hold:.05,open:.4}
@@ -50,20 +51,20 @@ function fadeOut(quick,on){
  s.out=0;s.f=quick?QUICK:FADE;s.i=Math.min(s.i,s.q.length-1);s.on=on;$('talk').classList.add('gone');snd.fade(s.f.out+s.f.hold*.6)
 }
 function openUp(d){const e=$('dark');$('talk').classList.remove('gone');e.getAnimations().forEach(a=>a.cancel());e.style.opacity=0;e.animate([{opacity:1},{opacity:0}],{duration:d*1000,easing:'ease-out'})}
-function tapStory(){const s=story;if(!s||s.a<.35)return;if(s.out!=null){if(s.out>s.f.out)s.out=9;return}if(!s.who){if(s.t>.4&&s.act!=='run'&&s.act!=='dash')nextLine();return}if(s.n<s.text.length)s.t+=9;else nextLine()}
+function tapStory(){const s=story;if(!s||s.a<.35)return;if(s.out!=null){if(s.out>s.f.out)s.out=9;return}if(!s.who){if(s.t>(s.act==='thanks'?1.6:.4)&&!/^(run|dash|loom|chop)$/.test(s.act))nextLine();return}if(s.n<s.text.length)s.t+=9;else nextLine()}
 function endStory(){const s=story;if(!s)return;story=null;for(const k of s.ids)seen.add(k);try{localStorage.setItem('dzStory2',JSON.stringify([...seen]))}catch{};snd.slow(false);s.then()}
 const faceE={a:{},b:{},c:{}}
 function face(s,g){
  const x=$('face').getContext('2d'),B=s.who==='門番';x.imageSmoothingEnabled=false;x.clearRect(0,0,40,40)
  if(s.who==='天の声'||!s.who)return;let e
- if(s.who==='福引係'){e=faceE.d??={};doll(e,-9999,-9999,10,s.act||'',()=>pClerk({halo:s.act==='trap',up:s.act==='win'}));x.drawImage(e.cv,COX-14,COY-45+(s.act==='win'?-2:0),30,30,0,0,40,40);return}
+ if(s.who==='福引係'){e=faceE.d??={};doll(e,-9999,-9999,10,s.act||'',()=>pClerk({halo:s.act==='trap',up:s.act==='win',fear:s.act==='sweat'||s.act==='gulp',shake:s.act==='gulp'?Math.floor(T*24)%2:0}));x.drawImage(e.cv,COX-14,COY-45+(s.act==='win'?-2:0),30,30,0,0,40,40);return}
  if(B){e=faceE.c;sprite(e,-9999,-9999,330,340,165,160,8,'',()=>bossArt(0,0,.86,T,{}));const w=132/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.56,w,w,0,0,40,40);return}
  if(s.who==='福音の鐘'){e=faceE.g??={};sprite(e,-9999,-9999,220,220,110,120,8,'',()=>bellArt(0,0,1,T,{sw:Math.sin(T*3)*.08}));const w=150/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.58,w,w,0,0,40,40);return}
  if(s.who==='天の目'){e=faceE.h??={};sprite(e,-9999,-9999,200,160,100,80,8,'',()=>hvEye(1.2,T,{a:Math.PI+Math.sin(T)*.5,lid:T%3<.15?1:0}));const w=170/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w/2,w,w,0,0,40,40);return}
  if(s.who==='処刑人'){e=faceE.x??={};sprite(e,-9999,-9999,420,420,220,225,8,'',()=>execArt(faceE.xb??={hp:1,max:1,get t(){return T}}));const w=104/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*1.14,w,w,0,0,40,40);return}
  if(s.who==='鏡の使徒'){const R=mirRef({mode:'move'});e=faceE.m??={};sprite(e,-9999,-9999,300,300,150,150,8,'',()=>glassFrame(1,T,{ref:R}));const w=150/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.52,w,w,0,0,40,40);return}
  if(/射手/.test(s.who)){const L=s.who[0]==='左';e=faceE[L?'l':'r']??={};sprite(e,-9999,-9999,330,330,165,165,8,'',()=>archerArt(0,18,1.12,T,{c:L?1:0,flip:L}));const w=88/PX;x.drawImage(e.cv,e.ax-w*(L?.42:.58),e.ay-w*.8,w,w,0,0,40,40);return}
- const F1=s.who==='ファースト';e=F1?faceE.a:faceE.b;doll(e,-9999,-9999,10,s.who+!!s.low,d=>F1?pF({cloth:e.h??=new Cloth(4,6,4.6),dt:d,wind:[-160,900],rot:s.low?.16:0}):p13({cloth:e.h??=new Cloth(3,5,4.4),dt:d,wind:[-300,900],pose:POSE.stand}))
+ const F1=s.who==='ファースト';e=F1?faceE.a:faceE.b;doll(e,-9999,-9999,10,s.who+!!s.low+(s.act==='gift'),d=>F1?pF({cloth:e.h??=new Cloth(4,6,4.6),dt:d,wind:[-160,900],rot:s.low?.16:0}):p13({cloth:e.h??=new Cloth(3,5,4.4),dt:d,wind:[-300,900],pose:POSE.stand,evil:s.act==='gift'?.01:0}))
  const w=F1?34:28,shy=s.act==='shy';x.save();if(shy){x.translate(40,0);x.scale(-1,1)}x.drawImage(e.cv,COX-(F1?15:11)+(s.low?5:0)+(F1?0:shiver()),COY-(F1?47:43)+(s.low?4:0),w,w,0,0,40,40);if(shy){x.fillStyle='#ff6e55';x.fillRect(12,28,4,2);x.fillRect(22,28,4,2)}x.restore();if(s.low){x.globalCompositeOperation='source-atop';x.fillStyle='#1c0e2855';x.fillRect(0,0,40,40);x.globalCompositeOperation='source-over'}
 }
 // 天の間：上からの光の中に、ファーストがひとり
@@ -91,10 +92,10 @@ function goAway(s,g){
  if(!/^(dash|halt|off)$/.test(s.act))return;const stop=VW*.4,o=A.away||0;A.away=s.act==='off'?o+g*620:s.act==='halt'?stop:Math.min(stop,o+g*330);A.legs=A.away>o&&s.act!=='halt';if(A.legs)A.walk+=(A.away-o)/RUN*1.15
 }
 // 場面が変わる暗転の間は、前の場面を描き続ける
-const scene2=dt=>story.k==='lot'?fair(dt):hall(dt)
+const scene2=dt=>story.fld?draw(.001):story.k==='end'?lastFair(dt):story.k==='lot'?fair(dt):hall(dt)
 function storyStep(dt){
- const s=story;if(!s)return;if(s.out!=null){s.out+=dt;const f=s.f,k=Math.min(1,s.out/f.out);$('dark').style.opacity=k*k*(3-2*k);if(s.out>=f.out+f.hold){if(s.on){s.out=null;s.a=0;nextLine(true);snd.form(CUTS[s.k]);snd.music(true);openUp(f.open);return}endStory();openUp(f.open);return}T+=dt;if(k<1)scene2(dt);return}
- s.a+=dt;s.t+=dt;T+=dt;if(s.act==='rage')shake=Math.max(0,.9-s.t*1.5);const slow=/^（…+）$|^…+ッ|♪/.test(s.text)?.16:s.act==='rage'?.022:s.act==='halt'?.1:.034,n=Math.min(s.text.length,Math.floor(s.t/slow));if(n!==s.n){s.n=n;$('line').textContent=s.text.slice(0,n);if(n%2&&!s.low)snd.play('type',s.who)}
+ const s=story;if(!s)return;if(s.out!=null){s.out+=dt;const f=s.f,k=Math.min(1,s.out/f.out);$('dark').style.opacity=k*k*(3-2*k);if(s.out>=f.out+f.hold){if(s.on){s.fld=false;s.out=null;s.a=0;nextLine(true);snd.form(CUTS[s.k]);snd.music(true);openUp(f.open);return}endStory();openUp(f.open);return}T+=dt;if(k<1)scene2(dt);return}
+ s.a+=dt;s.t+=dt;T+=dt;if(s.act==='rage')shake=Math.max(0,.9-s.t*1.5);const slow=/^（…+）$|^…+ッ|♪/.test(s.text)?.16:s.act==='rage'?.022:s.act==='halt'?.1:.034,n=Math.min(s.text.length,Math.max(0,Math.floor((s.t-(s.act==='gift'?.8:0)/*斧を立ててから話す*/)/slow)));if(n!==s.n){s.n=n;$('line').textContent=s.text.slice(0,n);if(n%2&&!s.low)snd.play('type',s.who)}
  $('more').style.opacity=s.n>=s.text.length&&T%.9<.55?1:0
  if(s.act==='run'&&s.t>.85&&!s.hush){s.hush=true;snd.fade(.3)} // 走り去ったら曲を止め、静かな間を作る
  if(!s.who&&s.t>BEAT[s.act]){nextLine();return}
@@ -105,8 +106,8 @@ $('skip').onclick=e=>{e.stopPropagation();fadeOut(true)}
 addEventListener('keydown',e=>{if(story&&(e.key==='Enter'||e.key===' ')&&e.target!==$('skip')){e.preventDefault();tapStory()}})
 document.addEventListener('visibilitychange',()=>{if(story&&story.out==null&&!story.hush)snd.music(!document.hidden)})
 // タイトルから見直す
-const TALES=[['始まり','intro'],['福引','lot'],['門番','b1',1],['双子の射手','b2'],['撃破後','a2'],['福音の鐘','b3'],['撃破後','a3'],['鏡の使徒','b4'],['撃破後','a4'],['処刑人','b5'],['撃破後','a5'],['天の目','b6+h6+m6'],['撃破後','a6']]
-const canView=k=>!!CUTS[k]||k.split('+').every(q=>seen.has(q))
+const TALES=[['始まり','intro'],['福引','lot'],['門番','b1',1],['双子の射手','b2'],['撃破後','a2'],['福音の鐘','b3'],['撃破後','a3'],['鏡の使徒','b4'],['撃破後','a4'],['処刑人','b5'],['撃破後','a5'],['天の目','b6+h6+m6'],['撃破後','a6'],['エンディング','end',1]]
+const canView=k=>k==='end'?seen.has('end')||seen.has('a6'):!!CUTS[k]||k.split('+').every(q=>seen.has(q))
 function view(ids){snd.wake();$('talep').classList.remove('on');snd.form(CUTS[ids[0]]||3);snd.music(true);tell(ids,()=>{toTitle();taleList()});story.view=true}
 function taleList(){
  const l=$('tales');l.textContent='';const add=(t,ids,on,wide)=>{const b=document.createElement('button');if(wide)b.className='wide';b.textContent=on?t:'？？？';b.disabled=!on;if(!on)b.setAttribute('aria-label','まだ見ていない物語');b.onclick=()=>view(ids);l.append(b)}

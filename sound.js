@@ -49,6 +49,14 @@ const snd=(()=>{
   type(w){const f={'天の声':150,'門番':95,'13':210,'福引係':520,'福音の鐘':120,'鏡の使徒':330,'処刑人':105,'天の目':300,'右の射手':640,'左の射手':560}[w]||420;tone(f,f*.96,.045,w==='天の声'||w==='門番'?.12:.06,w==='門番'?'sawtooth':'triangle')},
   fuku(k){const t=ac.currentTime;if(k==='spin'){for(let i=0;i<22;i++)hiss(.045,.2+(i*7%5)*.03,1500+(i*37%9)*190,'bandpass',t+i*.05);[1.17,1.36,1.5].forEach((d,i)=>tone(1500-i*90,1420-i*90,.09,.2-i*.05,'triangle',t+d))}
    if(k==='win'){for(let i=0;i<14;i++){metal(2093+(i&1)*180,.35,.09,t+i*.075)}[72,76,79,84].forEach((m,i)=>tone(hz(m),hz(m),.4,.09,'square',t+i*.08))}
+   // エンディング：鼻歌、足音、斧を出す音、斬撃と静けさのあとの鐘
+   if(k==='hum')[76,79,81,79,76,74,76].forEach((m,i)=>tone(hz(m),hz(m)*1.004,.2,.09,'triangle',t+i*.17))
+   if(k==='loom')for(let i=0;i<4;i++){tone(120,40,.16,.34,'sine',t+.4+i*.3);hiss(.07,.12,700,'lowpass',t+.4+i*.3)}
+   if(k==='yo')tone(520,1150,.14,.13,'square',t)
+   if(k==='gift'){hiss(.3,.36,700,'bandpass',t+.16,4200,.4);metal(1500,.5,.08,t+.3);boom(.9,.8,t+.62,150);metal(760,1.1,.12,t+.62)}
+   if(k==='gulp')for(let i=0;i<10;i++)tone(i&1?300:250,240,.04,.07,'square',t+.1+i*.07)
+   if(k==='chop'){hiss(.5,.12,300,'bandpass',t,1500,0,.3);hiss(.2,.6,1200,'bandpass',t+.7,7000,.6);boom(.95,.9,t+.8,200);metal(1700,1.1,.13,t+.8);hiss(.4,.4,6000,'bandpass',t+.8,900);for(let i=0;i<14;i++)metal(2093+(i&1)*180,.35,.09,t+2.1+i*.075)}
+   if(k==='thanks')[62,66,69,74,78,81].forEach((m,i)=>tone(hz(m),hz(m),1.8,.09,'triangle',t+.3+i*.14))
    if(k==='shiver')for(let i=0;i<12;i++)tone(i&1?620:540,i&1?600:520,.04,.09,'square',t+.62+i*.06)
    if(k==='sing')[[67,.3],[71,.28],[73.6,.5],[70.5,.26],[74.4,.7]].reduce((d,[m,l])=>{for(let i=0;i<l/.06;i++){const v=m+Math.sin(i*1.9)*.55;tone(hz(v),hz(v+.3),.085,.13,'sawtooth',t+d+i*.06);tone(hz(v)*2,hz(v)*2,.08,.05,'triangle',t+d+i*.06)}return d+l},0)
    if(k==='dream')[76,79,83,86,88,91].forEach((m,i)=>tone(hz(m),hz(m),.7,.07,'triangle',t+i*.075));if(k==='no'||k==='go'||k==='home')tone(420,980,.13,.12,'square',t)
