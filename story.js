@@ -29,7 +29,7 @@ const STORY={
  t9:[['13','急ぎ足でわりぃな\nわかりにくかったらタイトルから遊び方動画を見るといいぜ'],['13','こうはしちゃいられねぇ　ハーレムが待ってるんだ！！行くぞ！！相棒！！'],['ファースト','（……ハーレム？）']],
  a1:[['13','……今、線が見えたような。気のせいか'],['ファースト','（危なかった……）']]
 }
-const CUTS={intro:3,lot:4,end:4},BEAT={spin:1.75,walk:.75,run:2.1/*走り去ってから、少し間を置く*/,ears:1.7,dash:1.8/*走って止まり、1秒ほど黙って立つ*/,off:1,loom:1.9,chop:2.4,thanks:9} // 戦闘の外の場面と曲、動きだけの長さ
+const CUTS={intro:3,lot:4,end:4},BEAT={spin:1.75,walk:.75,run:2.1/*走り去ってから、少し間を置く*/,ears:1.7,dash:1.8/*走って止まり、1秒ほど黙って立つ*/,off:1,loom:1.9,chop:3.5,thanks:9} // 戦闘の外の場面と曲、動きだけの長さ
 const WHO={'福引係':'#8fe6dc','天の声':'#ffe672','ファースト':'#ffb09a','13':'#ff6e55','門番':'#b79ad0','福音の鐘':'#ffd24a','鏡の使徒':'#c8f4ff','処刑人':'#f08060','天の目':'#fff2a4','右の射手':'#7fe3ff','左の射手':'#d58ae0'}
 let story=null
 const seen=(()=>{try{return new Set(JSON.parse(localStorage.getItem('dzStory2')||'[]'))}catch{return new Set()}})()
