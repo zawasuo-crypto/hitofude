@@ -3,9 +3,9 @@ const WAVE5=[
  {tip:'鋸は盾を削る。寸前の短い線で弾き返せ',f:[W1('saw',1.08,190,.82)]},
  {tip:'鋸に当たると、線のゲージの回復が遅くなる',f:[W1('saw',1.08,170,.84),W1('eye',.62,350,'aim'),...swarm(4)]},
  {low:1,f:[W1('eye',.86,190,'fan'),W1('saw',1.08,330,.6),W1('knight',1.1,0),W1('knight',1.35,0)]},
- {pow:1,f:[W1('eye',.86,150,'toll'),W1('eye',.12,390,'bow'),W1('saw',1.08,320,.7),...swarm(6,60,70)]},
+ {pow:1,f:[W1('eye',.9,430,'toll'),...swords(),W1('saw',1.08,420,.45),...swarm(6,60,70)]},
  {low:1,f:[W1('eye',.78,280,'big',{big:1}),W1('saw',1.08,420,.45),W1('saw',1.3,180,.86),W1('knight',1.2,0)]},
- {pow:1,f:[W1('eye',.86,150,'beam'),W1('eye',.5,430,'rain'),W1('saw',1.08,330,.68),W1('saw',1.3,200,.85),...swarm(4,60,90)]},
+ {pow:1,f:[W1('eye',.9,430,'beam'),W1('eye',.12,430,'rain'),...swords(),W1('saw',1.08,420,.45),...swarm(4,60,90)]},
  {pow:3,f:[W1('eye',.78,300,'big',{big:1}),W1('eye',.86,150,'toll'),W1('eye',.12,400,'beam'),W1('saw',1.08,420,.5),W1('saw',1.3,220,.7),W1('knight',1.1,0),...swarm(5,60,80)]}
 ]
 HP.saw=6
@@ -17,7 +17,7 @@ let axes=[]
 function sawStep(f,g,bx,by,W){
  f.x+=cam.d;f.sp=(f.sp||0)+g*(f.st==='go'?26:8+Math.min(1,(f.w||0)/SAW.wait)*20)
  if(f.st==='out'){f.x+=Math.cos(f.a)*SAW.v*g;f.y+=Math.sin(f.a)*SAW.v*g;if(f.x<cam.x-70||f.y>40||f.y<cam.y-80)f.dead=1;return}
- if(f.st!=='go'){const k=1-Math.exp(-g*3);f.x+=(cam.x+f.p*VW-f.x)*k;f.y+=(-f.h+Math.sin(f.t*3)*10-f.y)*k;if(f.x>cam.x+VW-20)return;f.w=(f.w||0)+g;if(f.w>SAW.wait-.45&&!f.cry){f.cry=1;snd.play('saw',0)}if(f.w>SAW.wait){f.st='go';f.a=Math.atan2(by-f.y,bx-f.x);f.v=120}}
+ if(f.st!=='go'){const k=1-Math.exp(-g*3);f.x+=(cam.x+f.p*VW-f.x)*k;f.y+=(-f.h+Math.sin(f.t*3)*10-f.y)*k;if(f.x>cam.x+VW-20)return;f.w=(f.w||0)+(triOn()?0:g);if(f.w>SAW.wait-.45&&!f.cry){f.cry=1;snd.play('saw',0)}if(f.w>SAW.wait){f.st='go';f.a=Math.atan2(by-f.y,bx-f.x);f.v=120}}
  else{
   const L=W.find(l=>!l.ride&&l.hp!==0&&!(l===trace&&l.from)&&l.pts.some((q,i)=>i&&near(f.x,f.y,l.pts[i-1],q)[0]<30))
   if(L){

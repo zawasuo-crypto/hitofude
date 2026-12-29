@@ -1,11 +1,11 @@
 // 二つ目のステージ：双子の射手。体力は二人でひとつ。右の一人（boss）と、左上の相棒（boss.mate）が挟んで射る
 const WAVE2=[
  {tip:'光る線の先に、矢が飛んでくる',f:[W1('eye',.84,190,'bow'),W1('eye',.66,350,'aim')]},
- {f:[W1('eye',.86,150,'fan'),W1('eye',.1,400,'bow'),...swarm(4)]},
+ {tip:'続けて斬り込む三人の剣士は、短い線で一人ずつ迎え撃て',f:[W1('eye',.5,430,'fan'),...swords(),...swarm(4)]},
  {low:1,f:[W1('eye',.62,330,'ring'),W1('eye',.86,200,'bow'),W1('knight',1.1,0),W1('knight',1.35,0)]},
  {pow:1,f:[W1('eye',.12,380,'bow'),W1('eye',.5,430,'rain'),W1('eye',.86,240,'spiral'),...swarm(6,60,70)]},
  {low:1,f:[W1('eye',.8,280,'big',{big:1}),W1('eye',.12,390,'bow'),W1('knight',1.2,0)]},
- {pow:1,f:[W1('eye',.86,150,'ring'),W1('eye',.72,350,'spiral'),W1('eye',.4,430,'bow'),W1('eye',.1,350,'fan'),...swarm(4,60,90)]},
+ {pow:1,f:[W1('eye',.5,430,'ring'),W1('eye',.9,430,'spiral'),...swords(),W1('eye',.1,350,'fan'),...swarm(4,60,90)]},
  {pow:3,f:[W1('eye',.78,300,'big',{big:1}),W1('eye',.86,150,'bow'),W1('eye',.12,400,'bow'),W1('knight',1.1,0),W1('knight',1.4,0),...swarm(5,60,80)]}
 ]
 const BOW={aim:.75/*狙いをつける秒*/,lock:.18/*狙いが止まってから射るまで*/,v:430,fall:560/*降る矢の速さ*/,lane:.7}

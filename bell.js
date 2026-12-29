@@ -4,9 +4,9 @@ const WAVE3=[
  {tip:'鐘の音の輪は、寸前の短い線で打ち返せる',f:[W1('eye',.82,190,'toll')]},
  {f:[W1('eye',.84,170,'toll'),W1('eye',.6,360,'toll'),...swarm(4)]},
  {low:1,f:[W1('eye',.86,180,'fan'),W1('eye',.62,350,'toll'),W1('knight',1.1,0),W1('knight',1.35,0)]},
- {pow:1,f:[W1('eye',.86,150,'toll'),W1('eye',.7,330,'spiral'),W1('eye',.12,390,'bow'),...swarm(6,60,70)]},
+ {pow:1,f:[W1('eye',.9,430,'toll'),W1('eye',.5,430,'spiral'),...swords(),...swarm(6,60,70)]},
  {low:1,f:[W1('eye',.78,280,'big',{big:1}),W1('eye',.46,430,'toll'),W1('knight',1.2,0)]},
- {pow:1,f:[W1('eye',.86,150,'toll'),W1('eye',.7,300,'toll'),W1('eye',.5,430,'rain'),W1('eye',.12,380,'bow'),...swarm(4,60,90)]},
+ {pow:1,f:[W1('eye',.9,430,'toll'),W1('eye',.5,430,'toll'),...swords(),...swarm(4,60,90)]},
  {pow:3,f:[W1('eye',.78,300,'big',{big:1}),W1('eye',.86,150,'toll'),W1('eye',.5,430,'toll'),W1('eye',.12,400,'bow'),W1('knight',1.1,0),W1('knight',1.4,0),...swarm(5,60,80)]}
 ]
 const BELL={order:['toll','low','wave','ram','drop','toll','ram','drop','grand'],beat:.92,grand:[1,1.8,2.5,3.1,3.6,4.05],lane:.85,fall:640}

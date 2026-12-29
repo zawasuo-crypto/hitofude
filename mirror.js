@@ -1,11 +1,11 @@
 // 四つ目のステージ：鏡。光線は鏡で跳ねて、思わぬ方向から届く。引いた線は写し取られて、返ってくる
 const WAVE4=[
  {tip:'光線は鏡で跳ねる。届く手前で防げ',f:[W1('eye',.82,200,'beam')]},
- {f:[W1('eye',.84,170,'beam'),W1('eye',.62,360,'fan'),...swarm(4)]},
+ {f:[W1('eye',.5,430,'beam'),W1('eye',.9,430,'fan'),...swords(),...swarm(4)]},
  {low:1,f:[W1('eye',.6,350,'beam'),W1('eye',.86,190,'bow'),W1('knight',1.1,0),W1('knight',1.35,0)]},
  {pow:1,f:[W1('eye',.86,150,'beam'),W1('eye',.7,330,'ring'),W1('eye',.12,390,'toll'),...swarm(6,60,70)]},
  {low:1,f:[W1('eye',.78,280,'big',{big:1}),W1('eye',.46,430,'beam'),W1('knight',1.2,0)]},
- {pow:1,f:[W1('eye',.86,150,'beam'),W1('eye',.7,310,'toll'),W1('eye',.5,430,'rain'),W1('eye',.12,380,'beam'),...swarm(4,60,90)]},
+ {pow:1,f:[W1('eye',.9,430,'beam'),W1('eye',.5,430,'rain'),W1('eye',.12,380,'toll'),...swords(),...swarm(4,60,90)]},
  {pow:3,f:[W1('eye',.78,300,'big',{big:1}),W1('eye',.86,150,'beam'),W1('eye',.5,430,'toll'),W1('eye',.12,400,'beam'),W1('knight',1.1,0),W1('knight',1.4,0),...swarm(5,60,80)]}
 ]
 const RAY={d:1.25/*予告の秒*/,turn:.36/*鏡が動く時*/,lock:.3,at:78/*線を引く位置*/,boss:10,dmg:14}

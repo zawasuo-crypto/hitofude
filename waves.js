@@ -1,5 +1,7 @@
 // 敵の並びと弾幕。位置は画面の割合(横)と地面からの高さ。弾と盾は画面といっしょに進む
 const W1=(k,u,h,p,o={})=>({k,u,h,p,...o}),swarm=(n,h=60,gap=52)=>Array.from({length:n},(_,i)=>W1('soul',1.06+i*gap/500,h+(i%3)*62))
+// 三体続けて突っ込んでくる剣士（三連突進）
+const swords=()=>[165,255,340].map((h,i)=>W1('eye',.84-i*.04,h,'sword'))
 const WAVE1=[
  {tip:'弾が来たら、線を引け。引いた直後は跳ね返す',f:[W1('eye',.84,150,'aim')]},
  {tip:'赤い輪の突進は、寸前に短い線を引いて反撃',f:[W1('eye',.84,150,'aim'),W1('eye',.7,330,'fan'),...swarm(3)]},
@@ -62,17 +64,18 @@ function lowArt(){
    (w.tr||[]).forEach((q,i)=>{c.save();c.globalAlpha=(i+1)/12;blade(q[0],q[1],q[2],.5+i*.07,[[1,'#ffd24a']]);c.restore()});blade(w.x,w.y,w.a||0,1,[[1.12,INKC],[1,'#dfab36'],[.8,'#ffd24a'],[.45,'#fff']]);continue}
   c.save();c.translate(w.x,w.y);const q=1+Math.sin(T*40)*.06,H=LOW.top+12;for(const [e,col] of [[1,INKC],[.86,'#ff2a3a'],[.5,'#ff8a6a'],[.26,'#fff']]){const Z=H*q*(.55+e*.45);c.fillStyle=col;c.beginPath();c.moveTo(34,-Z);c.quadraticCurveTo(-30*e,-Z*.55,-26*e,0);c.lineTo(44*e,0);c.quadraticCurveTo(26-24*e,-Z*.45,34,-Z);c.fill()}c.restore()}
 }
-const busy=f=>f.dead||f.down||f.doom>0||f.grab||f.fling||f.lift
+const busy=f=>f.dead||f.tfly||f.down||f.doom>0||f.grab||f.fling||f.lift
 // 突進：盾を割って13へ体当たりする。当たる瞬間に引きたての線を合わせると反撃
 const RUSH={every:3/*何回に一度*/,aim:1.05/*構え*/,fly:.45/*飛ぶ秒*/},JUST=.42/*線を引き終えてからの受付*/
 function takeTurn(g){
- if(TUT)return
+ if(TUT||triOn())return
  if(A.atk&&(A.atk.k==='counter'||A.atk.k==='spin'||A.atk.gun||A.atk.can))return
  if(duty&&(busy(duty)||!foes.includes(duty))){duty=null;rest=REST*.6}
  if(duty||(rest-=g)>0)return;const l=foes.filter(f=>f.k==='eye'&&f.on&&!busy(f)&&f.t2>1);if(!l.length)return
+ const Q=l.filter(f=>f.p==='sword'&&!f.lone);if(Q.length>2){if(lows.length||foes.some(f=>f.k==='saw'&&f.st==='go'&&!busy(f)))return;triStart(Q.slice(0,3).sort((a,b)=>b.y-a.y));return}
  const m=l.filter(f=>f.u>.35);turn++;if(wi>0&&turn%RUSH.every===0&&m.length){duty=m[turn%m.length];duty.rush={st:'aim',t:0};snd.play('warn');return}
- if((lowNext||wi>1&&turn%5===2)&&m.length){lowNext=false;duty=m[turn%m.length];duty.low={t:0};snd.play('warn');return}
- duty=l[turn%l.length];duty.cd=.6;duty.n=0
+ if((lowNext||wi>1&&turn%5===2)&&m.some(f=>f.p!=='sword')){lowNext=false;{const n=m.filter(f=>f.p!=='sword');duty=n[turn%n.length]};duty.low={t:0};snd.play('warn');return}
+ duty=l[turn%l.length];if(duty.p==='sword'){duty.rush={st:'aim',t:0};snd.play('warn');return}duty.cd=.6;duty.n=0
 }
 function shoot(f,g,bx,by){
  f.t2=(f.t2||0)+g;if(f!==duty){f.cd=9;return}if((f.cd-=g)>0)return
