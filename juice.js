@@ -9,11 +9,13 @@ function jReset(){Object.assign(J,{heat:0,imp:0,cool:0,slow:0,orbs:[],gl:[0,0,0]
 function jKill(x,y){const X=x-cam.x,Y=y-cam.y;for(let i=0;i<4&&J.orbs.length<40;i++){const a=rnd(0,TAU);J.orbs.push({x:X,y:Y,vx:Math.cos(a)*rnd(120,320),vy:Math.sin(a)*rnd(120,320)-80,t:-i*.03,px:X,py:Y})}}
 // 決めの一瞬。画面が赤と黒の影絵になる。続けては出さない
 function jImpact(x,y,slow=.22,col='#a3161f'){J.slow=Math.max(J.slow,slow);if(J.cool>0||calm)return;J.imp=.1;J.cool=1.6;J.ix=x;J.iy=y;J.ic=col}
-const jRate=()=>J.slow>0&&!ending?.35:1
+let airK=1 // 魂葬連弾で滞空中の、まわりの時間の速さ
+const jRate=()=>(J.slow>0&&!ending?.35:1)*airK
 // 黒い羽：勢いよく散って、揺れながら舞い落ちる
 function plumes(x,y,n){for(let i=0;i<n;i++){const a=-rnd(.15,2.99),v=rnd(350,1650);J.fe.push({x:x+rnd(-20,20),y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:rnd(0,TAU),w:rnd(-9,9),s:rnd(.7,1.5),p:rnd(0,TAU),t:0,life:rnd(1.3,2.4)})}}
 function plumeArt(){for(const f of J.fe){const k=1-f.t/f.life;c.save();c.translate(f.x,f.y);c.rotate(f.a);c.scale(f.s,f.s*(.55+.45*Math.abs(Math.cos(f.p+f.t*4))));c.globalAlpha=Math.min(1,k*3);fl('M-22 2C-12 -11 8 -12 24 -3C12 9 -8 11 -22 2Z',J.imp>0?'#120a0e':'#54386b');fl('M-19 2C-10 -8 8 -9 20 -3C10 6 -8 8 -19 2Z','#1a0a1c');ln('M-28 4L18 -2','#5b484e',2);c.restore()}}
 function jTick(dt){
+ if(airK!==1&&!(A.atk&&A.atk.gun&&A.atk.gun.fly)){airK=1;snd.slow(false)}
  const fq=dt*(freeze>0?.25:1);for(const f of J.fe){f.t+=fq;const k=Math.exp(-fq*3.4);f.vx=f.vx*k+Math.sin(f.p+f.t*4)*90*fq*3;f.vy=f.vy*k+260*fq;f.x+=f.vx*fq+(cam.d||0)*.6;f.y=Math.min(-3,f.y+f.vy*fq);f.a+=f.w*fq*Math.max(.15,k*(1-f.t/f.life))}J.fe=J.fe.filter(f=>f.t<f.life)
  for(const k of ['imp','cool','slow','lines'])if(J[k]>0)J[k]-=dt;J.heat=A.dark>0?3:pow>=2.999?2:pow>=1.999?1:0
  const gx=i=>VW/2-101+i*100,gy=VH-94,i=clamp(Math.ceil(pow)-1,0,2)
