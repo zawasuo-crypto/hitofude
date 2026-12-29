@@ -1,6 +1,8 @@
 // 練習。13は画面の向こうの「相棒」に話しかけているつもりで、線を引いているのはファースト
 const TIPS=['弾の前に、線を引け','刃が目の前に来たら、短い線','13の足元から、右上へ長くなぞれ','敵から13へ、線を引け','ぶつかる寸前に、短い線','○ ∨ W Z のどれかを描け']
-const tutEye=(u,h)=>{const f={k:'eye',x:cam.x+VW+60,y:-h,hp:99,p:'aim',u,h,t:0,a:0,n:0,cd:9,on:true};foes.push(f);return f}
+// 「練習をとばす」に敵が重ならない高さ
+const tutTop=()=>VH*.68-((parseFloat(getComputedStyle($('tskip')).top)||12)+46)*VW/innerWidth-100
+const tutEye=(u,h)=>{h=Math.min(h,tutTop());const f={k:'eye',x:cam.x+VW+60,y:-h,hp:99,p:'aim',u,h,t:0,a:0,n:0,cd:9,on:true};foes.push(f);return f}
 const tutSay=(k,then)=>tell([k],()=>{setState('play');then()})
 const tutKeep=()=>{seen.add('tut');try{localStorage.setItem('dzStory2',JSON.stringify([...seen]))}catch{}}
 function tutStart(back){

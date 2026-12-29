@@ -6,7 +6,7 @@ const wrHand=()=>({x:A.x+8,y:A.y-62})
 // ジャスト反撃：斬り上げて宙に浮かせる。浮いている間はゲージなしでワイヤーが使える。何もしなければ、落ちた時にいつものダメージ
 const FLOAT={hang:2.2/*浮いている秒*/,dmg:40/*浮いた敵を投げた時の威力*/},floats=()=>foes.filter(f=>f.lift&&!f.dead&&f.on)
 function floatUp(K){
- const f=K.f,n=foes.filter(e=>e.jl&&e.lift).length;f.grab=null;f.rt=0;lift(f,0,1);f.jl=1;f.sp=0;f.su=[.62,.8,.45][n%3];f.sh=Math.min(255,VH*.42)+[0,50,-40][n%3]*Math.min(1,VH/800);f.vx=60;f.vy=-1050
+ const f=K.f,n=foes.filter(e=>e.jl&&e.lift).length;f.grab=null;f.rt=0;lift(f,0,1);f.jl=1;f.sp=0;f.su=[.62,.8,.45][n%3];f.sh=Math.min(255,VH*.42)+[0,50,-40][n%3]*Math.min(1,VH/800);if(TUT)f.sh=Math.min(f.sh,tutTop());f.vx=60;f.vy=-1050
  K.fl=1;K.asked=1;K.d=K.t+.3;A.mode='ground';A.y=ytop(A.x)??0;freeze=.12;shake=Math.max(shake,.7);zoom=1.16;zoomTo=1;snd.play('launch');buzz(35);fx.push({k:'ring',x:f.x,y:mid(f),t:0,d:.32,r:190,col:'#ffd24a'},{k:'twist',x:f.x,y:A.y,t:0,d:.5});burst(f.x,mid(f),16,['#ffd24a','#fff'],360,5);if(!TUT)tip('敵から13へ線を引け！',2.2)
 }
 // ジャストで浮いた敵：絵の形にそって金色の縁を脈打たせる
