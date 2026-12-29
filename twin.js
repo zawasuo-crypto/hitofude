@@ -38,7 +38,7 @@ function mateStep(b,g){
 function twinSwap(b){const m=b.mate;[b.x,m.x]=[m.x,b.x];[b.y,m.y]=[m.y,b.y];b.side=1-b.side;b.fly=.9;snd.play('warp');for(const q of [b,m]){fx.push({k:'ring',x:q.x,y:q.y,t:0,d:.3,r:110,col:TWIN.col[q===b?b.side:1-b.side]});burst(q.x,q.y,10,['#fff',TWIN.col[q===b?b.side:1-b.side]],240,5)}}
 function twinStep(b,g,go,next,rage,hx,by){
  const m=b.mate,at13=f=>Math.atan2(by-f.y,A.x-f.x)
- if(b.mode==='cross'){go(hx,-225);const n=rage?6:4;if(b.k2<n&&b.mt>.4+b.k2*.45){const f=b.k2++&1?m:b;f.sq=1;volley(f.x,f.y,at13(f),rage?6:5,1,235,twinHue(f))}if(b.mt>.75+n*.45)next();return true}
+ if(b.mode==='cross'){go(hx,-225);const n=rage?5:4;if(b.k2<n&&b.mt>.4+b.k2*.45){const f=b.k2++&1?m:b;f.sq=1;volley(f.x,f.y,at13(f),rage?6:5,1,235,twinHue(f))}if(b.mt>.75+n*.45)next();return true}
  if(b.mode==='snipe'){go(hx,-250);const n=rage?4:3;if(b.k2<n&&b.mt>.15+b.k2*.5)sight(b.k2++&1?m:b);if(b.mt>.3+n*.5+BOW.aim)next();return true}
  if(b.mode==='duo'){go(hx,-250,1.8);if(b.mt>.4&&b.mt<2.3&&(b.w-=g)<=0){b.w=rage?.1:.13;b.a+=.21;ball(b.x-10,b.y,b.a,195,twinHue(b));ball(m.x+10,m.y,Math.PI-b.a,195,twinHue(m))}if(b.mt>2.6)next();return true}
  if(b.mode==='arain'){go(hx,-330);const n=rage?5:4;if(b.k2<n&&b.mt>.3+b.k2*.42){const i=b.k2++,u=(A.x-cam.x)/VW;b.sq=m.sq=1;for(const d of [[0,.3,-.2],[.14,-.13,.42],[0,.2,.5]][i%3])lanes.push({u:clamp(u+d,.04,.8),t:0,c:i&1?1:2});snd.play('mark',2)}if(b.mt>.6+n*.42+BOW.lane)next();return true}

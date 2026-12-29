@@ -11,7 +11,9 @@ const WAVE6=[
  {low:1,f:[W1('eye',.9,430,'toll'),W1('eye',.12,400,'bow'),...swords(),W1('saw',1.08,420,.45),...swarm(5,50,60)]},
  {pow:3,f:[W1('eye',.78,300,'big',{big:1}),W1('eye',.86,150,'beam'),W1('eye',.12,400,'toll'),W1('eye',.5,430,'bow'),W1('saw',1.08,330,.66),W1('knight',1.1,0),W1('knight',1.4,0),...swarm(5,60,80)]}
 ]
-const HV={order:['fan','gaze','eyes','ram','spiral','eyes','gaze','low','ram'],show:5/*最初に、弾かれる様子を見せる秒*/,need:3/*スタンまでに弾く回数*/,gap:.45/*続けて数えない秒*/,brk:.5/*スタンから追撃まで*/,say:1.5,long:300/*最後の一閃に要るなぞりの長さ*/,out:.32,black:.16,open:.4/*とどめの場面へ切り替わる暗転*/,gaze:[.3,1.05,2.05,2.6],eyes:[[.05,.42],[.55,.6],[.94,.46],[.04,.14],[.3,.62],[.8,.1],[.12,.56]]}
+const HV={order:['fan','gaze','eyes','ram','spiral','eyes','gaze','low','ram'],show:5/*最初に、弾かれる様子を見せる秒*/,graze:20/*途中で外した時の浅い一太刀*/,need:3/*スタンまでに弾く回数*/,gap:.45/*続けて数えない秒*/,brk:.5/*スタンから追撃まで*/,say:1.5,long:300/*最後の一閃に要るなぞりの長さ*/,out:.32,black:.16,open:.4/*とどめの場面へ切り替わる暗転*/,gaze:[.3,1.05,2.05,2.6],eyes:[[.05,.42],[.55,.6],[.94,.46],[.04,.14],[.3,.62],[.8,.1],[.12,.56]]}
+// 強化状態で続けている間は、二回でスタンする
+const hvNeed=()=>A.ever?2:HV.need
 const hvTalk=k=>unseen(k)||AFTER&&LIVE.includes(k)
 // 13の攻撃は弾かれる
 function hvBlock(b,by){
@@ -21,7 +23,7 @@ function hvBlock(b,by){
 // 天の目の攻撃を線で弾いた：一本の線で一つたまる
 function hvGuard(L){
  const b=boss;if(!b||!b.hv||b.dead||b.hold||L.hv||b.brk||/^(in|stun|down|end)$/.test(b.mode)||T-(b.gt||0)<HV.gap)return
- L.hv=1;b.gt=T;b.gd=(b.gd||0)+1;b.gl=1;snd.play('mark',3+b.gd*3);if(b.gd<HV.need)return
+ L.hv=1;b.gt=T;b.gd=(b.gd||0)+1;b.gl=1;snd.play('mark',3+b.gd*3);if(b.gd<hvNeed())return
  b.brk=1;b.mode='stun';b.mt=0;balls=[];rays=[];lows=[];A.safe=Math.max(A.safe,1.2);snd.play('boss',4);buzz(50);freeze=.12;shake=Math.max(shake,.9);zoom=Math.max(zoom,1.12);fx.push({k:'ring',x:b.x,y:b.y,t:0,d:.45,r:320,col:'#ffd24a'},{k:'ring',x:b.x,y:b.y,t:0,d:.3,r:180,col:'#fff'});burst(b.x,b.y,34,['#ffd24a','#fff','#fff2a4'],460,6)
 }
 function hvStep(g){
@@ -29,7 +31,7 @@ function hvStep(g){
  b.lid=(b.lid||0)+((b.mode==='stun'||b.mode==='down'?.62:b.mode==='end'?.3:Math.sin(b.t*1.1)>.985?1:0)-(b.lid||0))*Math.min(1,g*14)
  // 体力がなくなったら、その場で暗転して、とどめの場面へ
  if(b.hp<=1&&b.mode!=='end'){b.mode='end';b.mt=0;b.et=0;b.hold=0;b.brk=0;A.atk=null;A.auto=9;A.rot=0;zoomTo=1;trace=null;snd.slow(false);talk=null;balls=[];rays=[];lows=[];shots=[];foes.forEach(f=>{f.dead=1});snd.play('boss',4);shake=.9;flash=.25;freeze=.12;return}
- b.gl=Math.max(0,(b.gl||0)-g*4);if(b.hold){b.gd=0;b.brk=0;return}
+ b.gl=Math.max(0,(b.gl||0)-g*4);if(b.hold){if(!(A.ever&&A.atk&&A.atk.rend))b.gd=0;b.brk=0;return}
  if(b.brk){A.safe=Math.max(A.safe,.5);if(b.mt>HV.brk&&!cut&&!(A.atk&&A.atk.k!=='slash')||b.mt>5){const p=pow,j=stat.just;counter(b);pow=p;stat.just=j}return}
  const calmNow=A.mode==='ground'&&!(A.atk&&A.atk.k!=='slash')&&!cut&&!(trace&&trace.move)
  if(b.mode==='end'){
@@ -47,6 +49,8 @@ function hvStep(g){
 // 任せたあとの一閃：なぞれ！が出てから、天の目を通る線を一本
 function hvLast(K){K.tag={one:1,t:0,hits:0,run:0,last:-9,tr:[],mk:[],on:false,kx:0,ky:0};say(['任せたぜ','\u2588\u2588\u2588\u2588\u2588'],HV.say,true);snd.play('launch');trace=null;snd.slow(true)}
 function hvOne(K,p,q){const b=K.f;b.hold=0;A.atk=null;A.mode='ground';A.y=0;A.vx=RUN;zoomTo=1;snd.slow(false);talk=null;hvCut(b,{pts:[p,q]})}
+// 追撃を途中で外しても、ファーストが浅く斬る
+function hvGraze(b){const a=-.6;b.hp=Math.max(1,b.hp-HV.graze);b.hit=.09;b.sq=1;F.sw=.36;b.cuts=(b.cuts||[]).filter(c=>c.t<.45);b.cuts.push({t:0,a});snd.play('slash',2);fx.push({k:'x',x:b.x,y:b.y,t:0,d:.28,a});burst(b.x,b.y,14,['#ffd24a','#fff'],360,5)}
 // 天使の光の斬撃
 function hvCut(b,l){
  const end=b.mode==='end',P=l?l.pts:[{x:b.x-150,y:b.y+110},{x:b.x+150,y:b.y-110}],p=P[0],q=P.at(-1),a=Math.atan2(q.y-p.y,q.x-p.x);if(l){l.hp=0;lines=lines.filter(v=>v!==l)}

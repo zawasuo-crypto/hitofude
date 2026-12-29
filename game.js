@@ -3,7 +3,7 @@ const LIFE=5,Z=.72/*キャラの大きさ*/,RUN=205/*走る速さ*/,RIDE=250/*�
 const INK=640,INK_UP=150,LINE_LIFE=1.8/*盾が消えるまで*/,FRESH=.55/*引いた直後とみなす秒*/,NEAR=150/*鎌になる距離*/,REACH=138,POW=3,KILL=.12/*倒すとたまる必殺ゲージ*/,DARK=8
 const HP={soul:1,knight:5,eye:12,big:45}
 // ステージごとの使徒と景色
-const BOSS=[{name:'門番',s:'門番戦',hp:280,tip:'突進に、短い線を寸前で合わせろ'},{name:'双子の射手',s:'双子戦',hp:320,tip:'左右から来る。狙いの線が光ったら、盾を引け'},{name:'福音の鐘',s:'福音の鐘戦',hp:280,tip:'鐘の輪は、寸前の短い線で打ち返せ'},{name:'鏡の使徒',s:'鏡の使徒戦',hp:270,tip:'赤い光線と破片は盾を貫く。短い線で撃ち返せ'},{name:'処刑人',s:'処刑人戦',hp:300,tip:'大斧とギロチンは寸前の短い線で弾け'},{name:'天の目',s:'天の目戦',hp:170/*追撃およそ4回*/,tip:'線で3回弾くとスタンする'}]
+const BOSS=[{name:'門番',s:'門番戦',hp:230,tip:'突進に、短い線を寸前で合わせろ'},{name:'双子の射手',s:'双子戦',hp:290,tip:'左右から来る。狙いの線が光ったら、盾を引け'},{name:'福音の鐘',s:'福音の鐘戦',hp:360,tip:'鐘の輪は、寸前の短い線で打ち返せ'},{name:'鏡の使徒',s:'鏡の使徒戦',hp:350,tip:'赤い光線と破片は盾を貫く。短い線で撃ち返せ'},{name:'処刑人',s:'処刑人戦',hp:370,tip:'大斧とギロチンは寸前の短い線で弾け'},{name:'天の目',s:'天の目戦',hp:170/*追撃およそ4回*/,tip:'線で3回弾くとスタンする'}]
 const LOOK=[
  {sky:[[0,'2b2560','4a86d8'],[.35,'7a4c9e','9cc4f2'],[.62,'e58a8c','ffe2b0'],[1,'ffd09a','fff4d4']],fog:['f0b0b8','fff0dc','6a4a8c','e0b8d8'],far:['#d9a6cf','#a678b8','#ffe3d2'],ruin:'#8f74b4',mid:['#f3c9c4','#c08fc0','#fff6e6'],sun:['#fff3b8','#ffd09a','#fffbea'],g:['#5e4784','#3c2a60','#7a65a0','#4a3670','#9a83b8']},
  {sky:[[0,'4a86d8','2b2560'],[.35,'86b4ec','3a5fa8'],[.62,'b8d4ee','5fa6dc'],[1,'fff4d4','c8f4ff']],fog:['d6dcdc','9cc4f2','86b4ec','3a3f62'],far:['#b8d4ee','#6a9fe4','#ffffff'],ruin:'#6a9fe4',mid:['#d5dcf0','#7b84ac','#ffffff'],sun:['#ffffff','#c8f4ff','#ffffff'],g:['#5d6488','#2c2f4c','#7b84ac','#3a3f62','#cdd6f4']},
@@ -11,7 +11,7 @@ const LOOK=[
  {sky:[[0,'2c8c94','2b2560'],[.35,'7fe0d4','3a5fa8'],[.62,'c8f4ff','7fe3ff'],[1,'ffffff','fff4d4']],fog:['e6dce8','c8f4ff','7fe0d4','3a5fa8'],far:['#c8f4ff','#7fe0d4','#ffffff'],ruin:'#5fa6dc',mid:['#e6dce8','#86b4ec','#ffffff'],sun:['#ffffff','#fff3b8','#ffffff'],g:['#3a5fa8','#2f3c7c','#5fa6dc','#3a3f62','#c8f4ff']},
  {sky:[[0,'5b484e','2b2560'],[.35,'8d6f75','5e4784'],[.62,'b7b0be','c08fc0'],[1,'e6dce8','ffd09a']],fog:['cbbccc','e6dce8','8d6f75','6a4a8c'],far:['#978c99','#77717f','#b7b0be'],ruin:'#5b484e',mid:['#b7b0be','#8d6f75','#ddd6db'],sun:['#fffdf0','#ffe2b0','#ffffff'],g:['#43363c','#241a1e','#5b484e','#33262a','#8d6f75']},
  {sky:[[0,'1c0e28','2b2560'],[.35,'2b2560','5e4784'],[.62,'5e4784','c08fc0'],[1,'c08fc0','ffe2b0']],fog:['8f74b4','f3c9c4','45307a','7a4c9e'],far:['#7a65a0','#5e4784','#b79ad0'],ruin:'#dfab36',mid:['#b79ad0','#7a65a0','#f3c9c4'],sun:['#fff8f4','#ffd24a','#ffffff'],g:['#b7b0be','#8d6f75','#fff8f4','#cbbccc','#ffd24a']}]
-function setStage(n){STAGE=n;WAVES=n?[0,WAVE2,WAVE3,WAVE4,WAVE5,WAVE6][n]:WAVE1;strips=null;skyE=null;sunE.p=0;best=0;try{best=+localStorage.getItem(n?'dzBest'+(n+1):'mcBest2')||0}catch{}}
+function setStage(n){STAGE=n;REST=LEVEL[n].rest;WAVES=n?[0,WAVE2,WAVE3,WAVE4,WAVE5,WAVE6][n]:WAVE1;strips=null;skyE=null;sunE.p=0;best=0;try{best=+localStorage.getItem(n?'dzBest'+(n+1):'mcBest2')||0}catch{}}
 const AUTO={gun:.8,scythe:.42,near:135}/*13の自動攻撃：銃と鎌の間隔、鎌に持ち替える距離*/,BACK=3/*跳ね返した弾の威力*/
 const SP={spin:{name:'冥府円舞',sym:'○',cost:1},rain:{name:'魂葬連弾',sym:'∨',cost:1},dark:{name:'堕天変貌',sym:'Z',cost:3},can:{name:'元気満タン☆エナジー缶',cut:['元気満タン☆','エナジー缶'],tag:['エナ缶'],sym:'W',cost:2}}
 
@@ -59,7 +59,8 @@ function spawn(x){
  talk=null;J.fe=[];lines=[];trio=null;pins=[];trace=null;ink=INK;shots=[];balls=[];lows=[];inkHit=inkNo=0;parts=[];fx=[];ending=0;endT=0;pow=pow||0;if(wi>=WAVES.length)pow=Math.max(2,pow);cut=null;slowK=1;boss=null;gate=null;cam={x:x-VW*.27,y:-VH*.68,d:0}
 }
 function begin(e,tale){snd.wake();TALE=!!(tale||e&&e.tale)&&EVERY;AFTER=false;TUT=null;pow=0;setStage(e&&e.stage||0);sights=[];lanes=[];tolls=[];drops=[];mirrorReset();axes=[];reset();const go=()=>{cam={x:A.x-VW*.27,y:-VH*.68,d:0};if(tale&&!seen.has('tut')){tutStart();return}setState('play');call('導け','#ffe39a');snd.form(1);snd.music(true)};if(!STAGE&&(TALE||unseen('intro'))){snd.form(3);snd.music(true);tell(['intro','lot'],go)}else go()}
-function retry(){snd.wake();sights=[];lanes=[];tolls=[];drops=[];mirrorReset();axes=[];const s=stat,t=time;build();spawn(A.x);wi--;J.orbs=[];stat=s;time=t;setState('play');snd.form(1);snd.music(true)}
+const FALLS=3/*堕天で続ける項目が出るまでに倒れた回数*/
+function retry(ev){const EV=ev===true;snd.wake();sights=[];lanes=[];tolls=[];drops=[];mirrorReset();axes=[];const s=stat,t=time;build();spawn(A.x);wi--;J.orbs=[];stat=s;time=t;if(EV){stat.ever=1;A.ever=true;A.dark=DARK;A.rent=false}setState('play');snd.form(1);snd.music(true);if(EV){snd.play('change');tip('上への駆け上がりが使い放題',4)}}
 
 // ---- 記号を読む
 function rdp(p,e){let m=0,k=0;const a=p[0],b=p[p.length-1];for(let i=1;i<p.length-1;i++){const d=near(p[i].x,p[i].y,a,b)[0];if(d>m){m=d;k=i}}return m>e?rdp(p.slice(0,k+1),e).slice(0,-1).concat(rdp(p.slice(k),e)):[a,b]}
@@ -97,7 +98,7 @@ const THIN=.4 // ステージ4からの、盾の耐久の割合
 let inkHit=0,inkNo=0
 // 駆け上がりは、引いた長さとは別に線のゲージを大きく使う。円舞で浮かせた敵への追撃だけは使わない
 const CLIMB=300
-const climbFree=()=>A.atk&&A.atk.k==='spin'||foes.some(f=>f.lift||f.vac||f.ko)
+const climbFree=()=>A.ever||A.atk&&A.atk.k==='spin'||foes.some(f=>f.lift||f.vac||f.ko)
 const canClimb=()=>ink>=CLIMB||climbFree()
 // 13の体から上へ引いた線だけが道になる。ほかは全部、13といっしょに進む盾
 function climbs(t){const a=t.pts[0],b=t.pts[t.pts.length-1];return t.from&&a.y-b.y>70&&b.x>a.x-25}
@@ -356,7 +357,7 @@ function heelStep(K,g){
  if(H.n===6){const q=H.t-H.s;b.x+=cam.d;J.ix=b.x;J.iy=-60;J.ic='#a3161f';if(!calm)J.imp=.09;if(q<.2)return;if(!H.go){H.go=1;H.y0=A.y;snd.play('scythe',0);snd.play('sweep')}A.y+=2300*g
   if(A.y>=0){A.y=0;A.mode='ground';b.hold=0;b.mt=0;A.atk={k:'dive',t:.5,land:.5,d:1,x:A.x,x0:A.x,y0:0,hit:new Set(),sp:P};A.vx=RUN;A.auto=.5;zoomTo=1;zoom=1.26;shake=1.4;snd.play('slam');buzz([60,30,90]);fx.push({k:'wave',x:A.x+30,y:0,t:0,d:.5},{k:'dust',x:A.x+30,y:0,t:0,d:.6},{k:'ring',x:A.x+30,y:-10,t:0,d:.5,r:400,col:'#ff2a3a'},{k:'x',x:b.x,y:b.y,t:0,d:.35,a:1.35});plumes(A.x+20,-20,34);if(!calm)J.imp=.2;J.cool=1.6;J.slow=.4;hit(HEEL.slash,true);b.hit=.12;freeze=.15}}
 }
-function chaseEnd(K,ok){const C=K.ch;K.ch=null;if(ok&&K.B&&!K.f.dead){K.pop={t:0,n:0,vy:0,st:9,l:[]};warp(K.bx-6,0);fx.push({k:'dust',x:K.bx,y:0,t:0,d:.4});snd.play('boss',1);zoomTo=1.02;return}K.fin=ok;K.t=.75;warp(K.bx,-CT.h);A.vx=RUN;if(!ok){snd.play('ping');shake=Math.max(shake,.25)}}
+function chaseEnd(K,ok){const C=K.ch;K.ch=null;if(ok&&K.B&&!K.f.dead){K.pop={t:0,n:0,vy:0,st:9,l:[]};warp(K.bx-6,0);fx.push({k:'dust',x:K.bx,y:0,t:0,d:.4});snd.play('boss',1);zoomTo=1.02;return}if(!ok&&K.f.hv&&C.n)hvGraze(K.f);K.fin=ok;K.t=.75;warp(K.bx,-CT.h);A.vx=RUN;if(!ok){snd.play('ping');shake=Math.max(shake,.25)}}
 function warp(x,y){const x0=A.x,y0=A.y;for(let i=0;i<4;i++)ghost(mix(x0,x,i/4),mix(y0,y,i/4),i&1?'#ff2a3a':'#ff6e55');burst(x0,y0-50,8,['#ff2a3a','#fff'],200);snd.play('warp');A.x=x;A.y=y}
 function chaseStep(K,g){
  const C=K.ch;A.safe=Math.max(A.safe,.45);A.mode='air';A.vx=A.vy=0;K.t-=g;K.bx+=RUN*.35*g;A.x+=cam.d;C.st+=g;C.q=C.q.filter(e=>!e.dead);const f=K.f;if(!f.dead){f.x=K.bx+(K.B?105:36);f.y=-CT.h-(K.B?70:44)+(f.k==='knight'?50:0);if(!K.B)f.rt+=g*3}
@@ -436,6 +437,8 @@ const usingSp=()=>A.dark>0||!!cut||!!A.atk&&(A.atk.k==='spin'||A.atk.k==='rain'|
 const gaugeLock=()=>{if(usingSp()){A.pw=Math.min(A.pw??pow,pow);pow=A.pw}else{A.pw=null;if(A.gift&&!justUsed()){pow=Math.max(pow,A.gift);A.gift=0}}}
 let powSeen=0/*減った分をあとから白く減らして見せる*/
 function step(dt){
+ // 堕天のまま続ける。決着がついたら元の姿に戻る
+ if(A.ever){if(ending||boss&&(boss.dead||boss.mode==='end')){A.ever=false;A.dark=0}else A.dark=DARK}
  gaugeLock();stepIn(dt);gaugeLock()
 }
 function stepIn(dt){
@@ -519,24 +522,24 @@ const at=(p,s)=>{const i=Math.min(p.length-2,Math.floor(s)),k=s-i;return{x:p[i].
 function shatter(L){for(let i=0;i<L.pts.length;i+=2)burst(L.pts[i].x,L.pts[i].y,1,['#ffc53a','#fff'],240,5);L.hp=0;lines=lines.filter(l=>l!==L);if(L===trace){trace=null;snd.slow(false)}snd.play('ping');shake=Math.max(shake,.3)}
 function clearBalls(r){for(const b of balls)if(!b.dead&&hyp(b.x-A.x,b.y-A.y+58)<r+14){b.dead=1;burst(b.x,b.y,5,['#ff8a5a','#fff'],170)}}
 function bossNew(){boss={k:'boss',x:cam.x+VW+160,y:-230,hp:BOSS[STAGE].hp,max:BOSS[STAGE].hp,t:0,mode:'in',mt:0,n:0};if(STAGE===1)newTwin(boss);if(STAGE===2)boss.bell=1;if(STAGE===3)boss.mir=1;if(STAGE===4)boss.exe=1;if(STAGE===5)boss.hv=1}
-const bossCall=()=>{call(BOSS[STAGE].name,'#ff8a7a',STAGE?48:'');tip(BOSS[STAGE].tip,5)}
+const bossCall=()=>{call(BOSS[STAGE].name,'#ff8a7a',STAGE?48:'');tip(A.ever&&STAGE===5?'線で2回弾くとスタンする':BOSS[STAGE].tip,5)}
 function bossStep(g){
  const b=boss;b.t+=g;if(b.hit>0)b.hit-=g;const hx=cam.x+VW-(VW>700?200:92),by=A.y-60;if(b.mate){mateStep(b,g);if(b.fly>0)b.fly-=g}
  if(b.dead){b.t0+=g;b.x+=RUN*.8*g;b.y+=60*g;if(Math.random()<g*22)burst(b.x+rnd(-60,60),b.y+rnd(-60,60),12,['#ffe39a','#ff6a57','#fff'],260,6);if(b.t0>1.7){boss=null;const end=()=>{ending=1;endT=0;tip('');endTrace(true);trace=null};const last=f=>{if(STAGE===5)lastTale(()=>{setState('play');f()});else{setState('play');f()}},a='a'+(STAGE+1);if(unseen(a)||AFTER&&LIVE.includes(a))tell([a],()=>last(end));else last(end)}return}
  if(A.atk&&(A.atk.gun||A.atk.can)){b.x+=cam.d+(b.kb||0)*g*.5;return}
  if(b.hold){if(!(A.atk&&A.atk.k==='counter')){b.hold=0;b.mode='stun';b.mt=0}return}
  b.mt+=g;const go=(x,y,k=2.4)=>{b.x+=(x-b.x)*Math.min(1,g*k)+RUN*g*(b.mode==='dash'?0:.86);b.y+=(y-b.y)*Math.min(1,g*k)}
- const rage=b.hp<b.max*.45,next=()=>{b.mode='move';b.mt=0}
+ const rage=b.hp<b.max*LEVEL[STAGE].rage,next=()=>{b.mode='move';b.mt=0}
  if(b.mode==='in'){go(hx,-250);if(b.mt>1.4){if(!gateTalk())next();else if(A.mode==='ground'&&!A.atk&&!cut||b.mt>4){next();balls=[];TALE=false;AFTER=true;tell(['b'+(STAGE+1)],()=>{setState('play');bossCall();snd.play('warn');A.safe=Math.max(A.safe,.8)})}}}
- else if(b.mode==='move'){go(hx,-215+Math.sin(b.t*1.3)*60);if(b.mt>(rage?1.3:1.8)){b.mt=0;b.mode=(b.mate?TWIN.order:b.bell?BELL.order:b.mir?MIR.order:b.exe?EXE.order:b.hv?HV.order:['fan','low','ram','spiral','low','rain','call','ram','spiral'])[b.n++%9];b.k2=0;b.w=0;if(b.mate&&b.n%2===0&&b.mode!=='ram'&&b.mode!=='low')twinSwap(b);b.a=Math.atan2(by-b.y,A.x-b.x)-1.3;if(b.mode==='ram'||b.mode==='low')snd.play('warn')}}
+ else if(b.mode==='move'){go(hx,-215+Math.sin(b.t*1.3)*60);if(b.mt>LEVEL[STAGE].gap[rage?1:0]){b.mt=0;b.mode=(b.mate?TWIN.order:b.bell?BELL.order:b.mir?MIR.order:b.exe?EXE.order:b.hv?HV.order:['fan','low','ram','spiral','low','rain','call','ram','spiral'])[b.n++%9];b.k2=0;b.w=0;if(b.mate&&b.n%2===0&&b.mode!=='ram'&&b.mode!=='low')twinSwap(b);b.a=Math.atan2(by-b.y,A.x-b.x)-1.3;if(b.mode==='ram'||b.mode==='low')snd.play('warn')}}
  else if(b.mate&&twinStep(b,g,go,next,rage,hx,by));
  else if(b.hv&&hvBoss(b,g,go,next,rage,hx,by));
  else if(b.exe&&execBoss(b,g,go,next,rage,hx,by));
  else if(b.mir&&mirBoss(b,g,go,next,rage,hx,by));
  else if(b.bell&&bellBoss(b,g,go,next,rage,hx,by));
  else if(b.mode==='low'){const n=rage?2:1;go(hx,-96,5);if(b.k2<n&&b.mt>LOW.aim+b.k2*1.15){b.k2++;b.sq=1;lowFire(b)}if(b.mt>LOW.aim+n*1.15-.35)next()}
- else if(b.mode==='fan'){go(hx,-215);const n=rage?4:3;if(b.mt>.35+b.k2*.5&&b.k2<n){b.k2++;const a=Math.atan2(by-b.y,A.x-b.x);fan(b.x-30,b.y+20,a+(b.k2&1?.07:-.07),rage?8:6,1.2,b.k2&1?215:180,b.k2&1)}if(b.mt>.7+n*.5)next()}
- else if(b.mode==='spiral'){go(hx-50,-240,1.6);if(b.mt>.4&&b.mt<2.4&&(b.w-=g)<=0){b.w=.09;b.a+=.17;for(let i=0;i<(rage?3:2);i++)ball(b.x-20,b.y,b.a+i*TAU/(rage?3:2),195,i)}if(b.mt>2.6)next()}
+ else if(b.mode==='fan'){go(hx,-215);const n=rage?4:3;if(b.mt>.35+b.k2*.5&&b.k2<n){b.k2++;const a=Math.atan2(by-b.y,A.x-b.x);fan(b.x-30,b.y+20,a+(b.k2&1?.07:-.07),rage&&STAGE?8:6,1.2,b.k2&1?215:180,b.k2&1)}if(b.mt>.7+n*.5)next()}
+ else if(b.mode==='spiral'){go(hx-50,-240,1.6);if(b.mt>.4&&b.mt<2.4&&(b.w-=g)<=0){b.w=.09;b.a+=.17;{const m=rage&&STAGE?3:2;for(let i=0;i<m;i++)ball(b.x-20,b.y,b.a+i*TAU/m,195,i)}}if(b.mt>2.6)next()}
  else if(b.mode==='rain'){go(hx,-270);if(b.mt>.4&&b.mt<2.4&&(b.w-=g)<=0){b.w=rage?.12:.17;ball(cam.x+rnd(0,VW*.62),cam.y-20,Math.PI/2+rnd(-.1,.1),rnd(200,250),2);if(++b.k2%8===0)fan(b.x-30,b.y+20,Math.atan2(by-b.y,A.x-b.x),3,.4,210,0)}if(b.mt>2.8)next()}
  else if(b.mode==='call'){go(hx,-270);if(!b.k2&&b.mt>.4){b.k2=1;for(let i=0;i<(rage?4:3);i++)foes.push({k:'soul',x:cam.x+VW+20+i*50,y:-60-i*60,hp:1,t:i,on:true});if(rage)foes.push({k:'knight',x:cam.x+VW+60,y:0,hp:3,t:0,on:true})}if(b.mt>1.2)next()}
  else if(b.mode==='ram'){go(hx+20,by-10,5);if(b.mt>1){b.mode='dash';b.mt=0;snd.play('sweep')}}
@@ -553,10 +556,10 @@ function tick(dt){
 let OPEN=0;try{OPEN=+localStorage.getItem('dzStage')||0}catch{}
 function unlock(n){if(n<=OPEN)return;OPEN=n;try{localStorage.setItem('dzStage',n)}catch{}}
 function result(win){
- let rec=false;if(win&&(!best||time<best)){rec=!!best;best=time;try{localStorage.setItem(STAGE?'dzBest'+(STAGE+1):'mcBest2',best);}catch{}}
+ let rec=false;if(win&&!stat.ever&&(!best||time<best)){rec=!!best;best=time;try{localStorage.setItem(STAGE?'dzBest'+(STAGE+1):'mcBest2',best);}catch{}}
  $('head').textContent=win?BOSS[STAGE].name+'撃破':'13、力尽きる';$('res').innerHTML=win?mmss(time).replace(/(\d+)(\D+)/g,(m,a,b)=>b==='.'?m:a+'<small>'+b+'</small>'):boss?BOSS[STAGE].s:Math.min(99,Math.max(0,Math.round(wi/(WAVES.length+1)*100)))+'<small>%</small>'
  $('rec').textContent=rec?'最速を更新':'';$('stats').innerHTML=[['倒した敵',stat.kill+'体'],['防いだ弾',stat.guard+'回'],['攻撃を受けた',stat.hurt+'回'],['反撃',(stat.just||0)+'回'],['やり直し',(win?stat.fall:stat.fall-1)+'回']].map(([a,b])=>'<div>'+a+'<b class="m">'+b+'</b></div>').join('')
- const nx=win&&STAGE+1<BOSS.length,S0=STAGE;if(nx)unlock(STAGE+1);$('again').textContent=nx?'次のステージへ':win?'もう一度':'ここからもう一度';$('again').onclick=nx?()=>begin({stage:S0+1,tale:1}):win?()=>begin({stage:S0}):retry;$('redo').style.display=nx?'':'none';$('redo').onclick=()=>begin({stage:S0});setState('over');jCount()
+ const nx=win&&STAGE+1<BOSS.length,S0=STAGE;if(nx)unlock(STAGE+1);$('again').textContent=nx?'次のステージへ':win?'もう一度':'ここからもう一度';$('again').onclick=nx?()=>begin({stage:S0+1,tale:1}):win?()=>begin({stage:S0}):retry;{const e=!win&&stat.fall>=FALLS;$('ever').style.display=e?'':'none';$('cont').className=e?'row':'';if(e)$('again').innerHTML='ここから<br>もう一度'}$('ever').onclick=()=>retry(true);$('redo').style.display=nx?'':'none';$('redo').onclick=()=>begin({stage:S0});setState('over');jCount()
 }
 
 // ---- 背景。夕闇から夜明けへ
@@ -691,7 +694,7 @@ function feather(x,y,on){c.save();c.translate(x,y);c.rotate(-.5);grp([[D('M-13 3
 function hud(){
  const X=14;for(let i=0;i<LIFE;i++)feather(X+14+i*28,26,i<A.life)
  const bar=(y,w,v,a,b)=>{c.fillStyle=INKC;c.fillRect(X-2,y-2,w+4,13);c.fillStyle=a;c.fillRect(X,y,w*v,9);c.fillStyle=b;c.fillRect(X,y,w*v,3)};bar(46,170,ink/INK,A.rust>0?'#8f5fb0':ink<120?'#ff6a55':'#ffc53a',A.rust>0?'#d58ae0':'#fff3b8');rustHud(X);{const q=170*CLIMB/INK;c.fillStyle=inkNo>0&&Math.sin(T*40)>0?'#ff4246':ink>=CLIMB?'#7fe3ff':'#5a4a68';c.fillRect(X+q-1.5,42,3,17);if(inkHit>0){c.globalAlpha=clamp(inkHit/.3,0,1);c.fillStyle='#7fe3ff';c.fillRect(X+170*ink/INK,46,q,9);c.globalAlpha=1}}
- if(boss&&!boss.dead&&!A.sc){const w=VW-100;const N=BOSS[STAGE].name,o=N.length*17-34;txt(N,X,86,17,'#fff','left');c.fillStyle=INKC;c.fillRect(X+42+o,73,w-32-o,14);if(boss.hv){txt('スタン',X,106,17,'#ffd24a','left');const W=(w-32-o-8)/3;for(let i=0;i<3;i++){const x=X+42+o+i*(W+4),q=i<(boss.gd||0)||boss.brk;c.fillStyle=INKC;c.fillRect(x,93,W,13);c.fillStyle=q?boss.gl>0&&(i===(boss.gd||0)-1||boss.brk)?'#fff':'#ffd24a':'#33262a';c.fillRect(x+2,95,W-4,9);if(q){c.fillStyle='#fff2a4';c.fillRect(x+2,95,W-4,3)}}}c.fillStyle='#e5342b';c.fillRect(X+44+o,75,(w-36-o)*clamp(boss.hp/boss.max,0,1),10)}
+ if(boss&&!boss.dead&&!A.sc){const w=VW-100;const N=BOSS[STAGE].name,o=N.length*17-34;txt(N,X,86,17,'#fff','left');c.fillStyle=INKC;c.fillRect(X+42+o,73,w-32-o,14);if(boss.hv){txt('スタン',X,106,17,'#ffd24a','left');const HN=hvNeed(),W=(w-32-o-(HN-1)*4)/HN;for(let i=0;i<HN;i++){const x=X+42+o+i*(W+4),q=i<(boss.gd||0)||boss.brk;c.fillStyle=INKC;c.fillRect(x,93,W,13);c.fillStyle=q?boss.gl>0&&(i===(boss.gd||0)-1||boss.brk)?'#fff':'#ffd24a':'#33262a';c.fillRect(x+2,95,W-4,9);if(q){c.fillStyle='#fff2a4';c.fillRect(x+2,95,W-4,3)}}}c.fillStyle='#e5342b';c.fillRect(X+44+o,75,(w-36-o)*clamp(boss.hp/boss.max,0,1),10)}
  // 記号の早見：使えるものだけ光る
  const y=VH-74;let x=VW/2-150;for(const k of ['spin','rain','can','dark']){const s=SP[k],on=pow>=s.cost-.001,n=s.tag||[s.name.slice(0,2),s.name.slice(2)];c.globalAlpha=on?1:.42;c.fillStyle='#170b1cc0';c.beginPath();c.rect(x,y,72,44);c.fill();c.strokeStyle=on?'#ffd35a':'#8a7a98';c.lineWidth=on?2.4:1.4;c.stroke();c.save();c.translate(x+14,y+22);const d=k==='spin'?ell(0,0,8.5):D(k==='rain'?'M-8 -8L0 9L8 -8':k==='can'?'M-9 -8L-4.500 8L0 -4L4.500 8L9 -8':'M-8 -8H8L-8 9H8');ln(d,on?'#ffe39a':'#cbbfd8',k==='can'?2.7:3.2);c.restore();n.forEach((q,i)=>txt(q,x+27,y+(n[1]?19+i*18:18),q.length>2?14:15,'#fff6e3','left'));for(let i=0;i<s.cost;i++){c.fillStyle=on?'#ff4246':'#8a7a98';c.fillRect(x+61,y+31-i*10,7,7)}c.globalAlpha=1;x+=76}
  // 必殺ゲージは三つの技で共通の一本。目盛りひとつが一回分

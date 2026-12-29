@@ -23,7 +23,7 @@ function rendTap(K){
  const B=e.k==='boss',a=[-.6,.7,-1.15,.12][C.n];warp(e.x+(C.n&1?46:-46)*(B?2:1),mid(e)+48);C.q.shift();C.n++;C.t=0;C.st=0;C.dur=REND.next-C.n*REND.step;e.sq=1;e.hit=.1
  if(B)harm(e,REND.hit[1],'dark');else e.hp=Math.max(.5,e.hp-REND.hit[0]);rendCut(e.x,mid(e),a,true)
  fx.push({k:'x',x:e.x,y:mid(e),t:0,d:.26,a},{k:'ring',x:e.x,y:mid(e),t:0,d:.28,r:140,col:'#ff2a3a'});burst(e.x,mid(e),18,['#ff2a3a','#fff','#ff6a57'],360,5);shake=Math.max(shake,.45);snd.play('scythe',C.n&1);snd.play('mark',C.n*2+2);buzz(20);freeze=.055
- if(!C.q.length){S.ph=1;S.t=0;S.i=0;A.rent=true;zoomTo=1;snd.play('cutin');J.lines=.8}
+ if(!C.q.length){S.ph=1;S.t=0;S.i=0;A.rent=!A.ever;zoomTo=1;snd.play('cutin');J.lines=.8}
 }
 function rendStep(K,g){
  const S=K.rend,C=K.ch;K.t-=g;K.bx+=RUN*.35*g;A.dark+=g;A.safe=Math.max(A.safe,.6);A.mode='air';A.vx=A.vy=0;A.x+=cam.d;S.t+=g
@@ -38,7 +38,7 @@ function rendStep(K,g){
  if(S.ph===2&&S.t>=REND.wait){S.ph=3;S.t=0;RB=T;balls=[];lows=[];J.cool=0;jImpact(cam.x+VW/2,cam.y+VH*.42,.35,'#8e1a22');freeze=.16;zoom=1.2;shake=1.5;flash=.08;snd.play('slam');snd.play('change');buzz([60,30,120]);plumes(cam.x+VW*.5,-VH*.3,36)
   for(const f of foes)if(f.on&&!f.dead){f.lift=null;harm(f,999,'dark')}
   const h=Math.min(LIFE-A.life,REND.heal);if(h>0){A.life+=h;pop(A.x,A.y-150,'体力 +'+h,'#8fe6dc',28);for(let i=0;i<16;i++)parts.push({x:A.x+rnd(-40,40),y:A.y-rnd(0,60),vx:0,vy:-rnd(80,260),r:5,col:i&1?'#8fe6dc':'#fff',t:0,life:.8})}
-  if(boss&&!boss.dead){boss.hold=0;harm(boss,REND.fin,'dark');if(!boss.dead){boss.mode='stun';boss.mt=0}}return}
+  if(boss&&!boss.dead){boss.hold=0;harm(boss,REND.fin,'dark');if(!boss.dead){boss.mode=A.ever&&boss.hv?'move':'stun';boss.mt=0}}return}
  if(S.ph===3&&S.t>.3){A.atk=null;A.mode='ground';A.y=0;A.vx=RUN;A.auto=.3;zoomTo=1}
 }
 // 締めの間は、背景を暗くして太刀筋だけを光らせる

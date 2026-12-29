@@ -19,10 +19,13 @@ function sendWave(){
  const w=WAVES[wi];wt=0;duty=null;rest=.5;lowNext=!!w.low;if(w.tip)tip(w.tip,5);if(w.pow){if(justUsed())A.gift=w.pow;else pow=Math.max(pow,w.pow)}
  for(const q of w.f){const eye=q.k==='eye',h=q.h*Math.min(1,VH/800);foes.push({k:q.k,x:cam.x+(eye?(q.u<.6?q.u*VW:VW+60):q.u*VW),y:eye?(q.u<.6?cam.y-60:-h):-h,hp:q.big?HP.big:HP[q.k],big:q.big,p:q.p,u:q.u,h,t:rnd(0,5),a:0,n:0,cd:q.k==='eye'?1.1:.7,on:!0&&q.u<1.1})}
 }
-function ball(x,y,a,v,c=0){if(balls.length>=BALLS)return;balls.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,c});if(!(T-ball.s<.05)){ball.s=T;snd.play('shot')}}
+function ball(x,y,a,v,c=0){if(balls.length>=BALLS)return;v*=LEVEL[STAGE].v;balls.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,c});if(!(T-ball.s<.05)){ball.s=T;snd.play('shot')}}
 const fan=(x,y,a,n,w,v,c)=>{for(let i=0;i<n;i++)ball(x,y,a+(n>1?(i/(n-1)-.5)*w:0),v,c)}
 // 目玉は一体ずつ順番に撃つ。撃ち終わると、攻めるための間ができる
-const REST=.95;let duty=null,rest=0,turn=0
+// 面ごとの手強さ。rest:道中の攻撃と攻撃の間(秒) gap:ボスの技と技の間(普段・怒り) rage:怒り始める体力の割合 v:弾の速さ
+const LEVEL=[{rest:1.25,gap:[2.1,1.7],rage:0.35,v:1},{rest:1.1,gap:[1.9,1.4],rage:0.45,v:1},{rest:0.85,gap:[1.35,0.9],rage:0.55,v:1.06},{rest:0.7,gap:[1.3,0.85],rage:0.6,v:1.1},{rest:0.55,gap:[1.15,0.75],rage:0.65,v:1.14},{rest:0.45,gap:[1.8,1.3],rage:0.45,v:1}]
+let REST=.95
+let duty=null,rest=0,turn=0
 // 地走り：地面を走る刃。盾は貫く。駆け上がって上へ逃げるか、短い線のジャストで撃った相手へ打ち返す
 const JLEN=100/*ジャストになる線の長さ*/,isJust=l=>l.len<=JLEN&&(l.done?l.t<JUST:T-l.T0<.5)
 const PARRY={kick:.46/*受け止めてから蹴るまで*/}
