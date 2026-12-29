@@ -1,5 +1,5 @@
 // 練習。13は画面の向こうの「相棒」に話しかけているつもりで、線を引いているのはファースト
-const TIPS=['弾の前に、線を引け','刃が目の前に来たら、短い線','13の足元から、右上へ長くなぞれ','○ ∨ Z のどれかを描け']
+const TIPS=['弾の前に、線を引け','刃が目の前に来たら、短い線','13の足元から、右上へ長くなぞれ','○ ∨ W Z のどれかを描け']
 const tutEye=(u,h)=>{const f={k:'eye',x:cam.x+VW+60,y:-h,hp:99,p:'aim',u,h,t:0,a:0,n:0,cd:9,on:true};foes.push(f);return f}
 const tutSay=(k,then)=>tell([k],()=>{setState('play');then()})
 const tutKeep=()=>{seen.add('tut');try{localStorage.setItem('dzStory2',JSON.stringify([...seen]))}catch{}}
@@ -50,7 +50,7 @@ function tutArt(){
  if(U.n===0)line([[A.x+92,-150],[A.x+92,-12]])
  if(U.n===1&&tutEta()<.5&&tutEta()>-.05){line([[A.x+LOW.at,-76],[A.x+LOW.at,-6]]);txt('今だ！',A.x+LOW.at,-104,34,'#ffe672')}
  if(U.n===2&&A.mode==='ground'&&!A.atk)line([[A.x+5,-22],[A.x+60,-78],[A.x+130,-190]])
- if(U.n===3){const X=cam.x+VW/2,Y=cam.y+VH*.27,R=62,k=Math.floor(T/1.6)%3;line(k===0?Array.from({length:25},(_,i)=>[X+Math.sin(i/24*TAU)*R,Y-Math.cos(i/24*TAU)*R]):k===1?[[X-R,Y-R*.9],[X,Y+R*.9],[X+R,Y-R*.9]]:[[X-R,Y-R*.9],[X+R,Y-R*.9],[X-R,Y+R*.9],[X+R,Y+R*.9]])}
+ if(U.n===3){const X=cam.x+VW/2,Y=cam.y+VH*.27,R=62,k=Math.floor(T/1.6)%4;line(k===0?Array.from({length:25},(_,i)=>[X+Math.sin(i/24*TAU)*R,Y-Math.cos(i/24*TAU)*R]):k===1?[[X-R,Y-R*.9],[X,Y+R*.9],[X+R,Y-R*.9]]:k===2?[[X-R*1.15,Y-R*.8],[X-R*.6,Y+R*.8],[X,Y-R*.35],[X+R*.6,Y+R*.8],[X+R*1.15,Y-R*.8]]:[[X-R,Y-R*.9],[X+R,Y-R*.9],[X-R,Y+R*.9],[X+R,Y+R*.9]])}
 }
 $('tskip').onclick=()=>{if(TUT)tutEnd()}
 $('drill').onclick=()=>{snd.wake();pow=0;reset();tutStart(true)}
