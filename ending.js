@@ -1,5 +1,5 @@
 // エンディング：福引所へのお礼参り。最後は暗転して、お礼の一言
-const ED={walk:1.5,pull:.62,swing:.72,cut:.8,bell:2.1},edE={k:{},m:{},s:{}};let edCl,edCl2
+const ED={walk:1.5,pull:.62,swing:.72,cut:.8},edE={k:{},m:{},s:{}};let edCl,edCl2
 const edBlack=s=>s.act==='thanks'||s.act==='chop'&&s.t>=ED.cut
 function lastFair(g){
  const s=story,at=a=>s.q.findIndex(l=>l[4]===a),past=a=>s.i>=at(a),on=a=>s.act===a
