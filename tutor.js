@@ -59,5 +59,15 @@ function tutArt(){
  if(U.n===4){if(f.lift&&f.hang>0&&!A.atk)pull();else if(rushEta()<.34){const a=Math.atan2(mid(f)-A.y+54,f.x-A.x-4),X=A.x+4+Math.cos(a)*78,Y=A.y-54+Math.sin(a)*78,u=Math.sin(a)*34,v=Math.cos(a)*34;line([[X+u,Y-v],[X-u,Y+v]]);txt('今だ！',X,Y-62,34,'#ffe672')}}
  if(U.n===5){const X=cam.x+VW/2,Y=cam.y+VH*.27,R=62,k=Math.floor(T/1.6)%4;line(k===0?Array.from({length:25},(_,i)=>[X+Math.sin(i/24*TAU)*R,Y-Math.cos(i/24*TAU)*R]):k===1?[[X-R,Y-R*.9],[X,Y+R*.9],[X+R,Y-R*.9]]:k===2?[[X-R*1.15,Y-R*.8],[X-R*.6,Y+R*.8],[X,Y-R*.35],[X+R*.6,Y+R*.8],[X+R*1.15,Y-R*.8]]:[[X-R,Y-R*.9],[X+R,Y-R*.9],[X-R,Y+R*.9],[X+R,Y+R*.9]])}
 }
+// 「ゲージを七割食うから」と言っている間、線のゲージを大きくして光らせ、七割減る様子を繰り返し見せる
+let cueT=0
+function gaugeCue(X){
+ const s=story,i=s&&s.k==='t4b'?s.text.indexOf('ゲージ'):-1;if(i<0||s.n<=i){cueT=0;return}
+ cueT+=DT;const t=cueT%2.2,W=170,H=9,z=1+.4*ease(clamp(cueT/.2,0,1)),k=WIRE.ink/INK,u=ease(clamp((t-.75)/.4,0,1)),v=1-k*u,p=.5+.5*Math.sin(cueT*9)
+ c.save();c.translate(X-2,44);c.scale(z,z);c.fillStyle='#ffd24a';c.globalAlpha=.25+.3*p;c.fillRect(-8,-8,W+20,H+20);c.globalAlpha=1;c.fillStyle=INKC;c.fillRect(-4,-4,W+12,H+12);c.fillStyle=p>.5?'#fff':'#ffd24a';c.fillRect(-2,-2,W+8,H+8);c.fillStyle=INKC;c.fillRect(0,0,W+4,H+4)
+ c.fillStyle='#ffc53a';c.fillRect(2,2,W*v,H);c.fillStyle='#fff3b8';c.fillRect(2,2,W*v,3)
+ if(t<.75){c.fillStyle=Math.sin(cueT*22)>0?'#ff4246':'#ffb09a';c.fillRect(2+W*(1-k),2,W*k,H)}else if(u<1){c.fillStyle='#fff';c.fillRect(2+W*v-3,0,6,H+4)}
+ c.restore()
+}
 $('tskip').onclick=()=>{if(TUT)tutEnd()}
 $('drill').onclick=()=>{snd.wake();pow=0;reset();tutStart(true)}
