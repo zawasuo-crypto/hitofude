@@ -6,6 +6,8 @@ const WAVE4=[
  {pow:1,f:[W1('eye',.86,150,'beam'),W1('eye',.7,330,'ring'),W1('eye',.12,390,'toll'),...swarm(6,60,70)]},
  {low:1,f:[W1('eye',.78,280,'big',{big:1}),W1('eye',.46,430,'beam'),W1('knight',1.2,0)]},
  {pow:1,f:[W1('eye',.9,430,'beam'),W1('eye',.5,430,'rain'),W1('eye',.12,380,'toll'),...swords(),...swarm(4,60,90)]},
+ {low:1,f:[W1('eye',.86,180,'beam'),W1('eye',.62,360,'spiral'),W1('eye',.12,390,'beam'),W1('knight',1.2,0),...swarm(4,60,80)]},
+ {pow:1,f:[W1('eye',.9,430,'beam'),W1('eye',.12,400,'bow'),...swords(),...swarm(7,50,60)]},
  {pow:3,f:[W1('eye',.78,300,'big',{big:1}),W1('eye',.86,150,'beam'),W1('eye',.5,430,'toll'),W1('eye',.12,400,'beam'),W1('knight',1.1,0),W1('knight',1.4,0),...swarm(5,60,80)]}
 ]
 const RAY={d:1.25/*予告の秒*/,turn:.36/*鏡が動く時*/,lock:.3,at:78/*線を引く位置*/,boss:10,dmg:14}

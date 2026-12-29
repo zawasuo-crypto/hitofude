@@ -79,9 +79,9 @@ function wingP(t,x,y,len,open,flap,C,back){ // 羽を一枚ずつ重ねる
  const n=7;for(let i=n-1;i>=0;i--){const u=i/(n-1),a=(back?-2.0:-2.25)-u*1.75*open+flap*(1-u*.5),l=len*(1-u*.52),d=p=>t([x+Math.cos(a)*p,y+Math.sin(a)*p]);part(()=>{bar(d(1),d(l*.7),3.4,7,C);bar(d(l*.7),d(l),7,2.4,C)})}
  part(()=>{for(const u of [0,.45,.9]){const a=-2.3-u*1.5*open+flap*.6;bar(t([x,y]),t([x+Math.cos(a)*len*.42,y+Math.sin(a)*len*.42]),4,3,[C[2],C[0],C[2]])}})
 }
-function scytheP(t,h,r,glow){
+function scytheP(t,h,r,glow,bare){
  const g=p=>{const q=rot2([p[0]*.2,p[1]*.2],r);return t([h[0]+q[0],h[1]+q[1]])},B=[[2,-52],[17,-66],[10,-86],[22,-98],[16,-118],[48,-116],[80,-97],[100,-66],[113,-28],[112,28],[98,-2],[80,-20],[58,-30],[36,-34],[16,-38]]
- part(()=>{bar(g([0,62]),g([3,-112]),2.2,2.2,K.red)});part(()=>{poly(B.map(g),K.blade)});part(()=>{poly([[24,-108],[48,-108],[78,-90],[97,-62],[109,-26],[109,6],[94,-34],[72,-62],[46,-80],[26,-86]].map(g),[K.blade[2]]);poly([[30,-40],[58,-36],[82,-26],[100,-8],[108,12],[96,-16],[74,-40],[44,-50],[26,-50]].map(g),[K.blade[1]])},false)
+ part(()=>{bar(g([0,62]),g([3,-112]),2.2,2.2,K.red)});if(bare){oiTip=[...g([2,-104]),r];return}part(()=>{poly(B.map(g),K.blade)});part(()=>{poly([[24,-108],[48,-108],[78,-90],[97,-62],[109,-26],[109,6],[94,-34],[72,-62],[46,-80],[26,-86]].map(g),[K.blade[2]]);poly([[30,-40],[58,-36],[82,-26],[100,-8],[108,12],[96,-16],[74,-40],[44,-50],[26,-50]].map(g),[K.blade[1]])},false)
 }
 // 水平に寝かせた大鎌。先端は回る向き（横）を指す。F.q＝向き（手前が+）、F.up＝先の持ち上がり、F.ro＝縦から水平へ寝かせた割合
 function scytheF(b,F,far){
@@ -108,7 +108,7 @@ function p13(o){
  if(o.heel)leg(1.4,P.lf,false)
  if(o.can!=null){canP(t,up,o,arm,sF,sB,hip);return}
  if(o.flat){const F=o.flat,y=Math.sin(F.q)*.34-F.up*.28,m=[mix(sB[0],sF[0],.5),mix(sB[1],sF[1],.5)+2],H=l=>[m[0]+l,m[1]+l*y],L=o.far;arm(sB,H(2+L*.38),true);if(Math.sin(F.q)>=-.05)scytheF(fb,F,5+L);arm(sF,H(7+L*.28),false,1)}
- else if(swing){const r=o.swing,d=[Math.sin(r),-Math.cos(r)],L=o.far||0,pv=[mix(sB[0],sF[0],.5)+d[0]*(5+L),mix(sB[1],sF[1],.5)+d[1]*(5+L)+2],hB=-3-L*.62,hF=2-L*.72/*柄のうしろを持つと、長く見える*/;arm(sB,[pv[0]+d[0]*hB,pv[1]+d[1]*hB],true);scytheP(t,pv,r,true);arm(sF,[pv[0]+d[0]*hF,pv[1]+d[1]*hF],false,Math.sin(r)>-.2?1:-1)}
+ else if(swing){const r=o.swing,d=[Math.sin(r),-Math.cos(r)],L=o.far||0,pv=[mix(sB[0],sF[0],.5)+d[0]*(5+L),mix(sB[1],sF[1],.5)+d[1]*(5+L)+2],hB=-3-L*.62,hF=2-L*.72/*柄のうしろを持つと、長く見える*/;arm(sB,[pv[0]+d[0]*hB,pv[1]+d[1]*hB],true);scytheP(t,pv,r,true,o.big);arm(sF,[pv[0]+d[0]*hF,pv[1]+d[1]*hF],false,Math.sin(r)>-.2?1:-1)}
  else if(o.aim!=null){const q=o.kick||0,h=arm(sF,dir(sF,o.aim,9-q*2),false);gunP(t,h,o.aim-q*.35+(o.tw||0))}
  else if(o.fist&&o.upper){// アッパー：肘は直角、前腕はまっすぐ上。たたんだ指は自分の側（内側）を向き、親指がその上にかかる
   const F=o.fist,h=[sF[0]+F[0],sF[1]+F[1]],e=[h[0]-.8,sF[1]+1.6],p=t(h).map(Math.round);part(()=>{bar(t(sF),t(e),3.8,3.8,K.skin);bar(t(e),t(h),4,4.2,K.glove)})

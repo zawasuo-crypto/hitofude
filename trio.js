@@ -82,7 +82,7 @@ const SWD=[null,
  {helm:R5.steel,face:R5.steel,body:R5.steel,cape:R5.teal,limb:R5.steel,blade:R5.ice,hilt:R5.steel,wing(s,f,h){for(let i=0;i<4;i++){c.save();c.scale(s,1);c.translate(12,-4);c.rotate(-1+i*.45-f*(.3-i*.05));shard5([62,60,46,32][i],[10,10,9,8][i],s<0?['#2c8c94','#5fa6dc','#7fe3ff','#c8f4ff','#fff']:R5.ice,h);c.restore()}},top(h){for(const [x,r,L] of [[-10,-2,18],[0,-1.57,28],[10,-1.1,22]]){c.save();c.translate(x,-36);c.rotate(r);shard5(L,6,R5.ice,h);c.restore()}}},
  {helm:R5.red,face:R5.red,body:R5.flesh,cape:R5.dark,limb:R5.wood,blade:R5.blade,hilt:R5.steel,wing(s,f,h){batWing(s,f,R5.wood,h)},top(h){for(const s of [-1,1])part5(D(`M${s*9} -36C${s*20} -40 ${s*25} -48 ${s*22} -60C${s*14} -54 ${s*5} -48 ${s*2} -40Z`),R5.steel,s*14,-46,12,null,h,2.400)}},
  {helm:R5.ivory,face:R5.ivory,body:R5.ivory,cape:R5.red,limb:R5.gold,blade:R5.gold,hilt:R5.gold,wing(s,f,h){seraph(s,s<0?4:8,-8,-.45-f*.4,.98,h,s<0);seraph(s,s<0?4:8,0,.35-f*.25,.6,h,s<0)},top(h){const H=ell(2,-52,20,6,.1);ln(H,INKA,8);ln(H,'#ffc53a',4.400)}}]
-const swordPose=f=>f.grab||f.tfly||f.fling||f.vac||f.lift||f.down||f.doom>0?3:f.rush?f.rush.st==='fly'?2:f.rush.eta!=null&&f.rush.eta<1.1?1:0:0
+const swordPose=f=>f.ko||f.grab||f.tfly||f.fling||f.vac||f.lift||f.down||f.doom>0?3:f.rush?f.rush.st==='fly'?2:f.rush.eta!=null&&f.rush.eta<1.1?1:0:0
 function swordArt(t,o={}){
  const K=SWD[Math.max(1,STAGE)],h=o.hit,st=o.st||0,f=Math.sin(t*(st===1?16:9)),w=i=>Math.sin(t*8-i*.9)*4;c.save();c.translate(2,-f*3);if(st===2)c.rotate(-.5);if(st===1)c.rotate(.16)
  K.wing(-1,f,h);K.wing(1,f,h)

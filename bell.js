@@ -7,6 +7,8 @@ const WAVE3=[
  {pow:1,f:[W1('eye',.9,430,'toll'),W1('eye',.5,430,'spiral'),...swords(),...swarm(6,60,70)]},
  {low:1,f:[W1('eye',.78,280,'big',{big:1}),W1('eye',.46,430,'toll'),W1('knight',1.2,0)]},
  {pow:1,f:[W1('eye',.9,430,'toll'),W1('eye',.5,430,'toll'),...swords(),...swarm(4,60,90)]},
+ {low:1,f:[W1('eye',.86,180,'fan'),W1('eye',.12,400,'toll'),W1('eye',.62,350,'bow'),W1('knight',1.2,0),...swarm(4,60,80)]},
+ {pow:1,f:[W1('eye',.9,430,'ring'),W1('eye',.12,400,'toll'),...swords(),...swarm(7,50,60)]},
  {pow:3,f:[W1('eye',.78,300,'big',{big:1}),W1('eye',.86,150,'toll'),W1('eye',.5,430,'toll'),W1('eye',.12,400,'bow'),W1('knight',1.1,0),W1('knight',1.4,0),...swarm(5,60,80)]}
 ]
 const BELL={order:['toll','low','wave','ram','drop','toll','ram','drop','grand'],beat:.92,grand:[1,1.8,2.5,3.1,3.6,4.05],lane:.85,fall:640}

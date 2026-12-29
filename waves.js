@@ -64,11 +64,11 @@ function lowArt(){
    (w.tr||[]).forEach((q,i)=>{c.save();c.globalAlpha=(i+1)/12;blade(q[0],q[1],q[2],.5+i*.07,[[1,'#ffd24a']]);c.restore()});blade(w.x,w.y,w.a||0,1,[[1.12,INKC],[1,'#dfab36'],[.8,'#ffd24a'],[.45,'#fff']]);continue}
   c.save();c.translate(w.x,w.y);const q=1+Math.sin(T*40)*.06,H=LOW.top+12;for(const [e,col] of [[1,INKC],[.86,'#ff2a3a'],[.5,'#ff8a6a'],[.26,'#fff']]){const Z=H*q*(.55+e*.45);c.fillStyle=col;c.beginPath();c.moveTo(34,-Z);c.quadraticCurveTo(-30*e,-Z*.55,-26*e,0);c.lineTo(44*e,0);c.quadraticCurveTo(26-24*e,-Z*.45,34,-Z);c.fill()}c.restore()}
 }
-const busy=f=>f.dead||f.tfly||f.down||f.doom>0||f.grab||f.fling||f.lift
+const busy=f=>f.dead||f.ko||f.tfly||f.down||f.doom>0||f.grab||f.fling||f.lift
 // 突進：盾を割って13へ体当たりする。当たる瞬間に引きたての線を合わせると反撃
 const RUSH={every:3/*何回に一度*/,aim:1.05/*構え*/,fly:.45/*飛ぶ秒*/},JUST=.42/*線を引き終えてからの受付*/
 function takeTurn(g){
- if(TUT||triOn())return
+ if(TUT||triOn()||koLive())return
  if(A.atk&&(A.atk.k==='counter'||A.atk.k==='spin'||A.atk.gun||A.atk.can))return
  if(duty&&(busy(duty)||!foes.includes(duty))){duty=null;rest=REST*.6}
  if(duty||(rest-=g)>0)return;const l=foes.filter(f=>f.k==='eye'&&f.on&&!busy(f)&&f.t2>1);if(!l.length)return
