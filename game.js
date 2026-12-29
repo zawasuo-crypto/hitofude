@@ -671,7 +671,7 @@ function draw(g){
  triArt();rushArt();lowArt();for(const l of lines)drawLine(l)
  wireArt();sightArt();bellFx();mirFx();execFx();if(boss&&STAGE&&!boss.hv)bgArt(boss);if(boss&&boss.mate)twinArt(boss);else if(boss&&boss.bell)bellBossArt(boss);else if(boss&&boss.mir)mirBossArt(boss);else if(boss&&boss.exe)execBossArt(boss);else if(boss&&boss.hv)hvBossArt(boss);else if(boss){if(!STAGE)trgArt(boss);sprite(bossE,boss.x,boss.y,370,360,185,170,12,(boss.hit>0)+boss.mode,()=>b5Gate(0,0,.86,boss.t,{hit:boss.hit>0,rage:boss.hp<boss.max*.45||trgOn(boss),charge:boss.mode==='ram'||boss.mode==='tri'?Math.min(1,boss.mt):boss.mode==='triw'||boss.mode==='trid'?1:0,rot:boss.mode==='down'?1.15+Math.sin(T*22)*.03:boss.mode==='stun'?Math.sin(T*9)*.14:boss.dead?boss.t0*.5:boss.mode==='trid'?-.35:boss.mode==='triw'?.3:0}))}
  if(boss&&boss.mode==='ram'){const k=boss.mt;c.fillStyle='rgba(255,50,45,'+(.16+.14*Math.sin(T*24))+')';c.fillRect(cam.x,boss.y-42*k,boss.x-cam.x,84*k)}
- oiBack();for(const f of foes)if(f.on)foeArt(f)
+ oiBack();for(const f of foes)if(f.on){foeArt(f);if(f.jl&&f.lift)floatArt(f)}
  oiArt()
  F.d=g;c.save();doll(firstE,F.x,F.y+52,F.sw>0?24:12,(F.sw>0)+''+earsUp(),d=>pF({ears:earsUp(),cloth:F.cloth??=new Cloth(4,6,4.6),wind:[-1100-clamp(F.vx,-900,900),900],dt:d,rot:clamp(F.vx*.0007,-.4,.45),high:trace&&trace.move,sword:F.sw>0?mix(1.5,-2.3,ease(1-F.sw/.36)):trace&&trace.move?-.15:.5}));c.restore()
  if(SIL)SIL='#fff8f4';drawHero(g);SIL=null;rustArt();plumeArt();skyArt();gunArt2();canArt();tagArt();noteArt();rendArt();oiEdge();oiCuts()

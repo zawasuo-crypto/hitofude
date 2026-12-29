@@ -5,10 +5,18 @@ const WIRE_A=-Math.PI*.9 // つかんだ時の敵の位置：13の背中
 const wrHand=()=>({x:A.x+8,y:A.y-62})
 // ジャスト反撃：斬り上げて宙に浮かせる。浮いている間はゲージなしでワイヤーが使える。何もしなければ、落ちた時にいつものダメージ
 const FLOAT={hang:2.2/*浮いている秒*/,dmg:40/*浮いた敵を投げた時の威力*/},floats=()=>foes.filter(f=>f.lift&&!f.dead&&f.on)
-let toldFl=0
 function floatUp(K){
  const f=K.f,n=foes.filter(e=>e.jl&&e.lift).length;f.grab=null;f.rt=0;lift(f,0,1);f.jl=1;f.sp=0;f.su=[.62,.8,.45][n%3];f.sh=Math.min(255,VH*.42)+[0,50,-40][n%3]*Math.min(1,VH/800);f.vx=60;f.vy=-1050
- K.fl=1;K.asked=1;K.d=K.t+.3;A.mode='ground';A.y=ytop(A.x)??0;freeze=.12;shake=Math.max(shake,.7);zoom=1.16;zoomTo=1;snd.play('launch');buzz(35);fx.push({k:'ring',x:f.x,y:mid(f),t:0,d:.32,r:190,col:'#ffd24a'},{k:'twist',x:f.x,y:A.y,t:0,d:.5});burst(f.x,mid(f),16,['#ffd24a','#fff'],360,5);if(!TUT&&toldFl++<2)tip('浮いた敵から13へ線！',2.2)
+ K.fl=1;K.asked=1;K.d=K.t+.3;A.mode='ground';A.y=ytop(A.x)??0;freeze=.12;shake=Math.max(shake,.7);zoom=1.16;zoomTo=1;snd.play('launch');buzz(35);fx.push({k:'ring',x:f.x,y:mid(f),t:0,d:.32,r:190,col:'#ffd24a'},{k:'twist',x:f.x,y:A.y,t:0,d:.5});burst(f.x,mid(f),16,['#ffd24a','#fff'],360,5);if(!TUT)tip('敵から13へ線を引け！',2.2)
+}
+// ジャストで浮いた敵：絵の形にそって金色の縁を脈打たせる
+const RIM=[3,2].map(r=>{const l=[];for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=x*x+y*y;if(d<=r*r+1&&d>(r-1.5)*(r-1.5))l.push([x,y])}return l})
+let rimC=null
+function floatArt(f){
+ const e=f.e,W=e.cv.width,H=e.cv.height;rimC??=document.createElement('canvas');if(rimC.width!==W||rimC.height!==H){rimC.width=W;rimC.height=H}
+ const x=rimC.getContext('2d'),on=Math.sin(T*13)>0;c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1
+ for(const [l,col] of [[RIM[0],on?'#ff9a2e':INKC],[RIM[1],on?'#fff':'#ffd24a']]){x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.drawImage(e.cv,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,W,H);for(const [a,b] of l)c.drawImage(rimC,e.X+a,e.Y+b)}
+ c.drawImage(e.cv,e.X,e.Y);c.restore()
 }
 function floatEnd(f){f.y=0;f.lift=null;f.jl=0;f.rt=0;f.soft=.6;f.sq=1;fx.push({k:'dust',x:f.x,y:0,t:0,d:.4});burst(f.x,-10,12,['#ff6a57','#fff'],300,5);snd.play('boss',2);shake=Math.max(shake,.35);harm(f,CT.dmg,'scythe')}
 // 描き始めに触れた敵。ボスには使えない
