@@ -114,12 +114,13 @@ function storyStep(dt){
 $('talk').addEventListener('click',tapStory)
 $('skip').onclick=e=>{e.stopPropagation();fadeOut(true)}
 addEventListener('keydown',e=>{if(story&&(e.key==='Enter'||e.key===' ')&&e.target!==$('skip')){e.preventDefault();tapStory()}})
-document.addEventListener('visibilitychange',()=>{if(story&&story.out==null&&!story.hush)snd.music(!document.hidden)})
+document.addEventListener('visibilitychange',()=>{if(story&&story.out==null&&!story.hush)snd.music(!document.hidden&&!mute(story.k))})
 // タイトルから見直す
 const TALES=[['始まり','intro'],['福引','lot'],['門番','b1'],['撃破後','a1'],['双子の射手','b2'],['撃破後','a2'],['福音の鐘','b3'],['撃破後','a3'],['鏡の使徒','b4'],['撃破後','a4'],['処刑人','b5'],['撃破後','a5'],['天の目','b6+h6+m6'],['撃破後','a6'],['エンディング','end',1]]
 const canView=k=>k==='end'?seen.has('end')||seen.has('a6'):k==='a1'?seen.has('a1')||seen.has('b2'):!!CUTS[k]||k.split('+').every(q=>seen.has(q))
 // 見直しの時も、戦いの前後の会話は、そのステージの戦場で流す
-function viewTune(k){if(CUTS[k]||k[0]!=='a'){snd.form(CUTS[k]||2);snd.music(true)}else snd.music(false);snd.slow(!CUTS[k])} // 撃破後は、本番と同じく曲なし
+const mute=k=>k==='end'||k[0]==='a' // 撃破後とエンディングは曲なし。店主の鼻歌だけを聞かせる
+function viewTune(k){if(!mute(k)){snd.form(CUTS[k]||2);snd.music(true)}else snd.music(false);snd.slow(!CUTS[k])} // 撃破後は、本番と同じく曲なし
 function viewSet(s,k){
  s.at=k;if(CUTS[k])return;if(/^[hm]/.test(k)&&boss){boss.hp=boss.max*(k[0]==='m'?.5:1);return}
  setStage(+k[1]-1);sights=[];lanes=[];tolls=[];drops=[];mirrorReset();axes=[];reset();spawn(9000);cam.x=A.x-VW*.27;A.away=0;A.safe=0;if(k[0]!=='a'){bossNew();boss.mode='move'}
