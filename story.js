@@ -65,12 +65,22 @@ function face(s,g){
  if(s.who==='鏡の使徒'){const R=mirRef({mode:'move'});e=faceE.m??={};sprite(e,-9999,-9999,400,360,200,180,8,'',()=>b5Glass(.95,T,{boy:1}));const w=150/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.52,w,w,0,0,40,40);return}
  if(/射手/.test(s.who)){const L=s.who[0]==='左';e=faceE[L?'l':'r']??={};sprite(e,-9999,-9999,390,370,195,190,8,'',()=>b5Archer(0,18,1.12,T,{c:L?1:0,flip:L}));const w=88/PX;x.drawImage(e.cv,e.ax-w*(L?.42:.58),e.ay-w*.8,w,w,0,0,40,40);return}
  const F1=s.who==='ファースト';e=F1?faceE.a:faceE.b;doll(e,-9999,-9999,10,s.who+!!s.low+(s.act==='gift'),d=>F1?pF({cloth:e.h??=new Cloth(4,6,4.6),dt:d,wind:[-160,900],rot:s.low?.16:0}):p13({cloth:e.h??=new Cloth(3,5,4.4),dt:d,wind:[-300,900],pose:POSE.stand,evil:s.act==='gift'?.01:0}))
- const w=F1?34:28,shy=s.act==='shy';x.save();if(shy){x.translate(40,0);x.scale(-1,1)}x.drawImage(e.cv,COX-(F1?15:11)+(s.low?5:0)+(F1?0:shiver()),COY-(F1?47:43)+(s.low?4:0),w,w,0,0,40,40);if(shy){x.fillStyle='#ff6e55';x.fillRect(12,28,4,2);x.fillRect(22,28,4,2)}x.restore();if(s.low){x.globalCompositeOperation='source-atop';x.fillStyle='#1c0e2855';x.fillRect(0,0,40,40);x.globalCompositeOperation='source-over'}
+ const w=F1?34:28,shy=s.act==='shy';x.save();if(shy){x.translate(40,0);x.scale(-1,1)}x.drawImage(e.cv,COX-(F1?15:11)+(s.low?5:0)+(F1?0:shiver()*.8-(shook()>=0?1.5:0)),COY-(F1?47:43)+(s.low?4:0),w,w,0,0,40,40);if(shy){x.fillStyle='#ff6e55';x.fillRect(12,28,4,2);x.fillRect(22,28,4,2)}x.restore();if(shook()>=0){x.globalCompositeOperation='source-atop';x.fillStyle='#2b256070';x.fillRect(0,0,40,40);const y=12+Math.floor((T*.9%1)*12);x.fillStyle=INKC;x.fillRect(29,y-1,4,6);x.fillStyle='#7fe3ff';x.fillRect(30,y,2,4);x.fillStyle='#fff';x.fillRect(30,y,1,1);x.globalCompositeOperation='source-over'}if(s.low){x.globalCompositeOperation='source-atop';x.fillStyle='#1c0e2855';x.fillRect(0,0,40,40);x.globalCompositeOperation='source-over'}
 }
 // 天の間：上からの光の中に、ファーストがひとり
 // ファーストが両手で耳をふさぐ。首を小さく振る
-// 13が一瞬、小刻みに震える（ッッの間だけ）
-const shiver=()=>story&&story.act==='shiver'&&story.t>.62&&story.t<1.35?(Math.floor(story.t*30)%2?1:-1):0
+// 13の動揺：ッッで息をのんで後ずさり、次の言葉で強がるまで震えが止まらない
+const SHOOK=.62/*ッッが出る時*/,shook=()=>story&&story.act==='shiver'&&story.t>=SHOOK?story.t-SHOOK:-1
+const shiver=()=>{const q=shook();if(q<0)return 0;const s=Math.floor(T*28)%2?1:-1;return q<.75?s*1.6:s*(q%.8<.34?1:.5)}
+const thump=q=>{const u=q%.8;return Math.max(0,1-u/.16,u>.2?1-(u-.2)/.3:0)} // 鼓動：ドクン
+function shookBack(){ // まわりが暗く沈み、13と鏡だけが残る
+ const q=shook();if(q<0)return;const k=ease(Math.min(1,q/.18));c.globalAlpha=(.7+.1*thump(q))*k;c.fillStyle='#1c0e28';c.fillRect(cam.x-60,cam.y-60,VW+120,VH+120);c.globalAlpha=1
+}
+function shookArt(){ // 飛び散る冷や汗
+ const q=shook();if(q<0)return;const drop=(x,y,z)=>{x=Math.round(x/PX)*PX;y=Math.round(y/PX)*PX;for(const [e,col] of [[1,INKC],[0,'#7fe3ff']]){c.fillStyle=col;c.fillRect(x-e*PX,y-e*PX,(z+e*2)*PX,(z+1+e*2)*PX)}c.fillStyle='#fff';c.fillRect(x,y,PX,PX)}
+ const x=A.x-4,y=A.y-118,u=Math.min(1,q/.5);if(u<1)for(const [a,l,z] of [[-2.7,54,2],[-2.1,62,2],[-1.5,50,1],[-.8,56,2]])drop(x+Math.cos(a)*l*ease(u),y+Math.sin(a)*l*ease(u)*.7+u*u*30,z)
+ else{const v=(q%1.1)/1.1;drop(A.x+22,y+18+v*v*44,2)}
+}
 const earsUp=()=>story&&story.act==='ears'?1+Math.floor(story.t*9)%2:0
 // 13の歌：調子の外れた音符が流れていく
 const NOTES=[['...##..','...###.','...#.##','...#..#','...#..#','...#...','.###...','####...','####...','.##....'],['..#######','..#######','..#.....#','..#.....#','..#.....#','..#.....#','.##....##','###...###','###...###','.#.....#.']]
@@ -95,7 +105,7 @@ function goAway(s,g){
 const scene2=dt=>story.fld?draw(.001):story.view&&!CUTS[story.k]?viewStage(dt):story.k==='end'?lastFair(dt):story.k==='lot'?fair(dt):hall(dt)
 function storyStep(dt){
  const s=story;if(!s)return;if(s.out!=null){s.out+=dt;const f=s.f,k=Math.min(1,s.out/f.out);$('dark').style.opacity=k*k*(3-2*k);if(s.out>=f.out+f.hold){if(s.on){s.fld=false;s.out=null;s.a=0;nextLine(true);viewTune(s.k);openUp(f.open);return}endStory();openUp(f.open);return}T+=dt;if(k<1)scene2(dt);return}
- s.a+=dt;s.t+=dt;T+=dt;if(s.act==='rage')shake=Math.max(0,.9-s.t*1.5);const slow=/^（…+）$|^…+ッ|♪/.test(s.text)?.16:s.act==='rage'?.022:s.act==='halt'?.1:.034,n=Math.min(s.text.length,Math.max(0,Math.floor((s.t-(s.act==='gift'?.8:0)/*斧を立ててから話す*/)/slow)));if(n!==s.n){s.n=n;$('line').textContent=s.text.slice(0,n);if(n%2&&!s.low)snd.play('type',s.who)}
+ s.a+=dt;s.t+=dt;T+=dt;if(s.act==='rage')shake=Math.max(0,.9-s.t*1.5);if(s.act==='shiver'){const q=shook();if(q>=0&&!s.jolt){s.jolt=1;if(!calm)$('box').animate([0,-7,6,-5,4,-2,0].map(x=>({transform:`translate(${x}px,0)`})),{duration:380})}shake=q<0?0:Math.max(0,.55-q*1.6)}const slow=/^（…+）$|^…+ッ|♪/.test(s.text)?.16:s.act==='rage'?.022:s.act==='halt'?.1:.034,n=Math.min(s.text.length,Math.max(0,Math.floor((s.t-(s.act==='gift'?.8:0)/*斧を立ててから話す*/)/slow)));if(n!==s.n){s.n=n;$('line').textContent=s.text.slice(0,n);if(n%2&&!s.low)snd.play('type',s.who)}
  $('more').style.opacity=s.n>=s.text.length&&T%.9<.55?1:0
  if(s.act==='run'&&s.t>.85&&!s.hush){s.hush=true;snd.fade(.3)} // 走り去ったら曲を止め、静かな間を作る
  if(!s.who&&s.t>BEAT[s.act]){nextLine();return}

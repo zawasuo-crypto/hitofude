@@ -204,7 +204,7 @@ function b5Ringer(b){
  c.save();c.translate(0,-83);c.rotate(s);c.translate(0,-14);part5(D('M-7 6L-6 -14L-22 -13V-27L-6 -26L-9 -46L0 -56L9 -46L6 -26L22 -27V-13L6 -14L7 6Z'),G,3,-26,30,null,h,3);gem5(0,-20,7,h);c.restore();c.restore()
 }
 // 鏡の中の、天使だったころの少年13。薄暗い中で、ひとりうつむく。1文字が1ドット
-const BOYC={W:'#b7b0be',S:'#8f8aa8',s:'#5d6488',F:'#d9b9cf',f:'#b99ea6',g:'#8d6f75',D:'#1c0e28',R:'#e8443a',r:'#8e1a22',m:'#6e1a2a',I:'#120a0e'},BOYH=[
+const BOYC={E:'#ffb09a',W:'#b7b0be',S:'#8f8aa8',s:'#5d6488',F:'#d9b9cf',f:'#b99ea6',g:'#8d6f75',D:'#1c0e28',R:'#e8443a',r:'#8e1a22',m:'#6e1a2a',I:'#120a0e'},BOYH=[
 '........IIIIIII.......',
 '......IISSWWWSSII.....',
 '....IISSWWWWSSSSSII...',
@@ -224,6 +224,8 @@ const BOYC={W:'#b7b0be',S:'#8f8aa8',s:'#5d6488',F:'#d9b9cf',f:'#b99ea6',g:'#8d6f
 '...IsSffFFmmmFFffSsI..',
 '....IsIffFFFFFffIsI...',
 '.....I.IIfffffII.I....'],BOYB={12:'.IsSsfffffffffffffsSI.',13:'..IsSDDDDFFFFFDDDDSsI.'}
+// 13と目が合う
+const BOYU={10:'.IsSSgggsSsggggsggSSsI',11:'.IsSsDDDDfffffDDDDsSsI',12:'.IsSsERREfffffERREsSI.',13:'..IsSRRRRFFFFRRRRfSsI.',14:'..IsSfRRfFFFFFRRffSsI.'}
 function boyArt(t,k){
  const u=PX/k,f=Math.sin(t*1.1),b=Math.round(f)*u,N=['#2c2f4c','#43466a','#5d6488','#8f8aa8','#b7b0be'],N2=['#5d6488','#77717f','#b7b0be','#ddd6db','#fff8f4'];
  fl(ell(0,-14,60,80),'#120a0e');fl('M-22 -80L16 -80L34 80H-36Z','#1c0e28');fl('M-12 -80L8 -80L22 80H-24Z','#2b2560');fl(ell(0,58,34,9),'#3a3f62')
@@ -233,7 +235,7 @@ function boyArt(t,k){
  part5(D('M-14 16C-22 34 -24 52 -26 80H26C24 52 22 34 14 16Z'),N2,0,42,40,null,false,2.6);ln('M-8 38L-11 78M8 38L11 78','#43466a',2.4)
  for(const q of [-1,1]){c.save();c.scale(q,1);part5(D('M12 18C21 26 21 42 11 54L3 57V48L9 38Z'),N2,12,32,20,null,false,2.4);c.restore()}part5(ell(0,53,5,4.4),['#5b484e','#8d6f75','#b99ea6','#b99ea6','#b99ea6'],0,53,6,null,false,2.2)
  part5(D('M-13 15C-6 22 6 22 13 15L10 24C5 28 -5 28 -10 24Z'),['#33262a','#5e3230','#8a4a1c','#a8681c','#bf7f1c'],2,20,16,null,false,2.2)
- const bl=t%4.2<.3;for(let j=0;j<BOYH.length;j++){const r=bl&&BOYB[j]||BOYH[j];for(let i=0;i<r.length;i++)if(BOYC[r[i]]){c.fillStyle=BOYC[r[i]];c.fillRect((i-11)*u,-26+j*u,u*1.05,u*1.05)}}
+ const up=shook()>=0,bl=!up&&t%4.2<.3;for(let j=0;j<BOYH.length;j++){const r=up&&BOYU[j]||bl&&BOYB[j]||BOYH[j];for(let i=0;i<r.length;i++)if(BOYC[r[i]]){c.fillStyle=BOYC[r[i]];c.fillRect((i-11)*u,-26+j*u,u*1.05,u*1.05)}}
  // 消えかけの輪
  {const on=Math.sin(t*2.3)+Math.sin(t*5.9)*.5>-.5;c.save();c.translate(1,-36);c.rotate(.1);const H=ell(0,0,15,4.2);ln(H,INKA,7);ln(H,on?'#a8681c':'#5e3230',3.6);if(on)ln('M-7 -3C-3 -4.4 3 -4.4 7 -3','#dfab36',1.8);c.restore()}c.restore()
  // 舞い落ちる黒い羽
