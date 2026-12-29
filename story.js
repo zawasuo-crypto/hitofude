@@ -105,7 +105,7 @@ function goAway(s,g){
 const scene2=dt=>story.fld?draw(.001):story.view&&!CUTS[story.k]?viewStage(dt):story.k==='end'?lastFair(dt):story.k==='lot'?fair(dt):hall(dt)
 function storyStep(dt){
  const s=story;if(!s)return;if(s.out!=null){s.out+=dt;const f=s.f,k=Math.min(1,s.out/f.out);$('dark').style.opacity=k*k*(3-2*k);if(s.out>=f.out+f.hold){if(s.on){s.fld=false;s.out=null;s.a=0;nextLine(true);viewTune(s.k);openUp(f.open);return}endStory();openUp(f.open);return}T+=dt;if(k<1)scene2(dt);return}
- s.a+=dt;s.t+=dt;T+=dt;if(s.act==='rage')shake=Math.max(0,.9-s.t*1.5);if(s.act==='shiver'){const q=shook();if(q>=0&&!s.jolt){s.jolt=1;if(!calm)$('box').animate([0,-7,6,-5,4,-2,0].map(x=>({transform:`translate(${x}px,0)`})),{duration:380})}shake=q<0?0:Math.max(0,.55-q*1.6)}const slow=/^（…+）$|^…+ッ|♪/.test(s.text)?.16:s.act==='rage'?.022:s.act==='halt'?.1:.034,n=Math.min(s.text.length,Math.max(0,Math.floor((s.t-(s.act==='gift'?.8:0)/*斧を立ててから話す*/)/slow)));if(n!==s.n){s.n=n;$('line').textContent=s.text.slice(0,n);if(n%2&&!s.low)snd.play('type',s.who)}
+ s.a+=dt;s.t+=dt;T+=dt;if(s.act==='rage')shake=Math.max(0,.9-s.t*1.5);if(s.act==='shiver'){const q=shook();if(q>=0&&!s.jolt){s.jolt=1;if(!calm)$('box').animate([0,-7,6,-5,4,-2,0].map(x=>({transform:`translate(${x}px,0)`})),{duration:380})}shake=q<0?0:Math.max(0,.55-q*1.6)}const slow=/^（…+）$|^…+ッ|♪/.test(s.text)?.16:s.act==='rage'?.022:s.act==='halt'?.1:.034,n=Math.min(s.text.length,Math.max(0,Math.floor((s.t-(s.act==='gift'?.8:0)/*斧を立ててから話す*/)/slow)));if(n!==s.n){s.n=n;$('line').textContent=s.text.slice(0,n);if(n%2&&!s.low&&s.act!=='hum')snd.play('type',s.who)}
  $('more').style.opacity=s.n>=s.text.length&&T%.9<.55?1:0
  if(s.act==='run'&&s.t>.85&&!s.hush){s.hush=true;snd.fade(.3)} // 走り去ったら曲を止め、静かな間を作る
  if(!s.who&&s.t>BEAT[s.act]){nextLine();return}
@@ -119,7 +119,7 @@ document.addEventListener('visibilitychange',()=>{if(story&&story.out==null&&!st
 const TALES=[['始まり','intro'],['福引','lot'],['門番','b1'],['撃破後','a1'],['双子の射手','b2'],['撃破後','a2'],['福音の鐘','b3'],['撃破後','a3'],['鏡の使徒','b4'],['撃破後','a4'],['処刑人','b5'],['撃破後','a5'],['天の目','b6+h6+m6'],['撃破後','a6'],['エンディング','end',1]]
 const canView=k=>k==='end'?seen.has('end')||seen.has('a6'):k==='a1'?seen.has('a1')||seen.has('b2'):!!CUTS[k]||k.split('+').every(q=>seen.has(q))
 // 見直しの時も、戦いの前後の会話は、そのステージの戦場で流す
-const mute=k=>k==='end'||k[0]==='a' // 撃破後とエンディングは曲なし。店主の鼻歌だけを聞かせる
+const mute=k=>k[0]==='a' // 撃破後は曲なし。エンディングは福引所の曲で始まり、13が現れると止まる（loom）
 function viewTune(k){if(!mute(k)){snd.form(CUTS[k]||2);snd.music(true)}else snd.music(false);snd.slow(!CUTS[k])} // 撃破後は、本番と同じく曲なし
 function viewSet(s,k){
  s.at=k;if(CUTS[k])return;if(/^[hm]/.test(k)&&boss){boss.hp=boss.max*(k[0]==='m'?.5:1);return}

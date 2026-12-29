@@ -50,7 +50,6 @@ const snd=(()=>{
   fuku(k){const t=ac.currentTime;if(k==='spin'){for(let i=0;i<22;i++)hiss(.045,.2+(i*7%5)*.03,1500+(i*37%9)*190,'bandpass',t+i*.05);[1.17,1.36,1.5].forEach((d,i)=>tone(1500-i*90,1420-i*90,.09,.2-i*.05,'triangle',t+d))}
    if(k==='win'){for(let i=0;i<14;i++){metal(2093+(i&1)*180,.35,.09,t+i*.075)}[72,76,79,84].forEach((m,i)=>tone(hz(m),hz(m),.4,.09,'square',t+i*.08))}
    // エンディング：鼻歌、足音、斧を出す音、斬撃
-   if(k==='hum')[76,79,81,79,76,74,76].forEach((m,i)=>tone(hz(m),hz(m)*1.004,.2,.09,'triangle',t+i*.17))
    if(k==='loom')for(let i=0;i<4;i++){tone(120,40,.16,.34,'sine',t+.4+i*.3);hiss(.07,.12,700,'lowpass',t+.4+i*.3)}
    if(k==='yo')tone(520,1150,.14,.13,'square',t)
    if(k==='gift'){hiss(.3,.36,700,'bandpass',t+.16,4200,.4);metal(1500,.5,.08,t+.3);boom(.9,.8,t+.62,150);metal(760,1.1,.12,t+.62)}
