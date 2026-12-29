@@ -24,6 +24,12 @@ function stamp(rows,pal,x,y,turn=0,flip=false){
  const h=rows.length,w=rows[0].length;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=pal[rows[j][i]];if(!v)continue;let a=i-w/2+.5,b=j-h/2+.5;if(flip)a=-a;for(let t=0;t<turn;t++)[a,b]=[-b,a];put(Math.round(x+a),Math.round(y+b),v)}
 }
 const palOf=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,rgb(v)]))
+// 好きな角度に傾けて押す
+function stampR(rows,pal,x,y,r){
+ const h=rows.length,w=rows[0].length,C=Math.cos(r),Z=Math.sin(r),X=Math.round(x),Y=Math.round(y);for(let b=-14;b<=14;b++)for(let a=-14;a<=14;a++){const i=Math.floor(a*C+b*Z+w/2),j=Math.floor(-a*Z+b*C+h/2),v=rows[j]&&pal[rows[j][i]];if(v)put(X+a,Y+b,v)}
+}
+// 首を支点に、うしろへ倒れる
+const headAt=(up,o)=>{const h=up(16.4,1.4+(o.pose.head||0)*3),l=o.look||0;return[h[0]+Math.sin(l)*4.5,h[1]+(1-Math.cos(l))*4.5]}
 // ---- 顔
 const P13=palOf({H:'#51425c',h:'#392d45',L:'#75627f',S:'#d9d8e8',s:'#a9a5c4',W:'#ffffff',F:'#e6d3cf',f:'#c2a6ab',M:'#2a2030',R:'#f0382e',r:'#ff6a4a',B:'#8c1a26',T:'#fff8ee'})
 const HEAD13=[
@@ -86,19 +92,39 @@ function p13(o){
  const leg=(s,a,back)=>{const hl=!back&&o.heel?1.5:1,p=[hip[0]+s,hip[1]],k=V(a[0],6.2*hl),q=[p[0]+k[0],p[1]+k[1]],e=V(a[1],5.8*hl),f=[q[0]+e[0],q[1]+e[1]],m=a[1]+1.4;part(()=>{bar(t(p),t(q),4,3.6,back?K.legB:K.leg);bar(t(q),t(f),3.6,3.4,back?K.legB:o.heel===true?K.red:K.boot);bar(t(f),t([f[0]+Math.sin(m)*2.6,f[1]+Math.cos(m)*2.6]),3.2,2.6,back?K.legB:o.heel===true?K.blade:K.boot)});part(()=>{const b=[mix(q[0],f[0],.35),mix(q[1],f[1],.35)],n=[Math.cos(a[1])*1.4,-Math.sin(a[1])*1.4];bar(t([b[0]-n[0],b[1]-n[1]]),t([b[0]+n[0],b[1]+n[1]]),1,1,back?K.skinB:K.skin)},false)}
  const sB=up(8,-3),sF=up(8,3),arm=(s,g,back,bd=1)=>{const [e,h]=ik(s,g,4.6,4.6,bd);part(()=>{bar(t(s),t(e),3.4,3.2,back?K.skinB:K.skin);bar(t(e),t(h),3.4,4,back?K.legB:K.glove)});return h},A=.17,to=(s,v)=>[s[0]+v[0]*A,s[1]+v[1]*A],dir=(s,a,l=9)=>[s[0]+Math.cos(a)*l,s[1]+Math.sin(a)*l],swing=o.swing!=null
  if(o.dark){const f=Math.sin(now/110)*.16,k=o.wing??1;wingP(t,...up(8,-2),25*(.4+.6*k),k,f,K.wing,true);wingP(t,...up(8,-3),23*(.4+.6*k),k,f*1.3+.25,K.wing,false)}
- if(!swing&&o.aim2==null)scytheP(t,ik(sB,to(sB,P.hb),4.6,4.6,1)[1],P.rho,o.dark)
- leg(-1.4,P.lb,true);if(!swing){if(o.aim2!=null){const h=arm(sB,dir(sB,o.aim2),true);gunP(t,h,o.aim2+(o.tw2||0))}else arm(sB,to(sB,P.hb),true)}
+ if(o.can==null&&!swing&&o.aim2==null)scytheP(t,ik(sB,to(sB,P.hb),4.6,4.6,1)[1],P.rho,o.dark)
+ leg(-1.4,P.lb,true);if(!swing&&o.can==null){if(o.aim2!=null){const h=arm(sB,dir(sB,o.aim2),true);gunP(t,h,o.aim2+(o.tw2||0))}else arm(sB,to(sB,P.hb),true)}
  // 裾：三つに裂けた布
  const Q=cl.t.map(q=>q.q);part(()=>{poly([up(7,-4),...Q[0].slice(1),...Q[1].slice(2).reverse()].map(t),K.lin);poly([up(7,-4),...Q[0].slice(1,5),Q[1][3],Q[1][4],Q[2][3],Q[2][4],Q[2][2],Q[2][1],up(5,3)].map(t),K.coat,(x,y)=>K.coat[(x*2+y*3+400)%17<3?1:0]);for(const q of Q)for(let i=1;i<4;i++)bar(t(q[i]),t(q[i+1]),3.4-i*.5,3-i*.6,K.coat)})
  if(!o.heel)leg(1.4,P.lf,false)
  part(()=>{bar(t(up(0,0)),t(up(8.4,0)),7,7.6,K.skin)});part(()=>{bar(t(up(-.4,-3.4)),t(up(9,-3.2)),2.6,3.4,K.coat);bar(t(up(8.6,-2.6)),t(up(8.8,3.2)),2.6,2.4,K.coat)});part(()=>{const M=[K.boot[1],K.boot[1],K.boot[1]],S=[K.gun[2],K.gun[2],K.gun[2]];bar(t(up(7,-1)),t(up(2,3)),1,1,M);bar(t(up(7,3)),t(up(2,-1.4)),1,1,M);bar(t(up(0,-3)),t(up(0,3.2)),1.6,1.6,M);const b=t(up(0,1.4)),d=t(up(4.6,1));put(Math.round(b[0]),Math.round(b[1]),S[0]);put(Math.round(d[0]),Math.round(d[1]),S[0])},false)
- {const h=t(up(16.4,1.4+P.head*3));part(()=>{const R=o.glow||o.dark?{...P13,B:P13.r}:P13;o.evil?stamp(HEADK,PK13,h[0],h[1],t.turn(0),t.flip):stamp(HEAD13,R,h[0],h[1],t.turn(0),t.flip)});if(o.evil){const s=t.flip?-1:1,X=Math.round(h[0]),Y=Math.round(h[1]);o.ey=EYE;EYE[0]=X;EYE[1]=Y;const q=2+Math.round(o.evil*5);part(()=>{for(const [x,l] of [[-2,2],[5,q]]){for(let i=0;i<l;i++)put(X+s*(x+i),Y+2-(i>>1),rgb(i>l*.55?'#a81826':'#ff3a2e'));put(X+s*x-s,Y+3,rgb('#fff0e0'));put(X+s*x-s,Y+2,rgb('#ffb08a'))}},false)}}
+ {const h=t(o.look?headAt(up,{pose:P,look:o.look}):up(16.4,1.4+P.head*3));if(o.look)part(()=>stampR(HEAD13,P13,h[0],h[1],o.look));else part(()=>{const R=o.glow||o.dark?{...P13,B:P13.r}:P13;o.evil?stamp(HEADK,PK13,h[0],h[1],t.turn(0),t.flip):stamp(HEAD13,R,h[0],h[1],t.turn(0),t.flip)});if(o.evil){const s=t.flip?-1:1,X=Math.round(h[0]),Y=Math.round(h[1]);o.ey=EYE;EYE[0]=X;EYE[1]=Y;const q=2+Math.round(o.evil*5);part(()=>{for(const [x,l] of [[-2,2],[5,q]]){for(let i=0;i<l;i++)put(X+s*(x+i),Y+2-(i>>1),rgb(i>l*.55?'#a81826':'#ff3a2e'));put(X+s*x-s,Y+3,rgb('#fff0e0'));put(X+s*x-s,Y+2,rgb('#ffb08a'))}},false)}}
  if(o.heel)leg(1.4,P.lf,false)
+ if(o.can!=null){canP(t,up,o,arm,sF,sB,hip);return}
  if(swing){const r=o.swing,d=[Math.sin(r),-Math.cos(r)],pv=[mix(sB[0],sF[0],.5)+d[0]*5,mix(sB[1],sF[1],.5)+d[1]*5+2];arm(sB,[pv[0]-d[0]*3,pv[1]-d[1]*3],true);scytheP(t,pv,r,true);arm(sF,[pv[0]+d[0]*2,pv[1]+d[1]*2],false,Math.sin(r)>-.2?1:-1)}
  else if(o.aim!=null){const q=o.kick||0,h=arm(sF,dir(sF,o.aim,9-q*2),false);gunP(t,h,o.aim-q*.35+(o.tw||0))}
  else if(o.grip!=null)arm(sF,dir(sF,o.grip),false)
  else if(o.wave>0){const k=o.wave,h=[sF[0]+mix(3,-8.6+o.waveA*1.2,k),sF[1]+mix(8,-9.5,k)],e=[mix(sF[0],h[0],.5)-1.6,mix(sF[1],h[1],.5)+2],a=-Math.PI/2+o.waveA*.85,f=(d,l)=>[h[0]+Math.cos(a+d)*l,h[1]+Math.sin(a+d)*l];part(()=>{bar(t(sF),t(e),3.4,3.2,K.skin);bar(t(e),t(h),3.4,4,K.glove);bar(t(h),t(f(0,3)),4,4.4,K.skin);for(const d of [-.5,0,.5])bar(t(f(d,3)),t(f(d,6)),1.6,1.4,K.skin)})}
  else{const h=arm(sF,to(sF,P.hf),false);gunP(t,h,.25+P.lean)}
+}
+// エナジー缶を飲む：片手は腰、もう片手で缶を口へ。o.can＝0 胸の前 〜 1 口元
+const INKE=rgb('#170b1c')
+const CANC={b:C3('#1fae3c','#14642a','#7df25a'),s:C3('#fff2a4','#7df25a','#ffffff')}
+function canP(t,up,o,arm,sF,sB,hip){
+ if(o.puha>.15){const h=up(16.4,1.4+(o.pose.head||0)*3),X=Math.round(h[0]),Y=Math.round(h[1]);part(()=>{for(const [x,y,w] of [[3,4,3],[3,5,3],[3,6,3]])for(let i=0;i<w;i++)put(X+x+i,Y+y,rgb(y===6?'#e8443a':'#4a1020'))})}
+ // 肘を外へ張って、手は腰
+ {const a=up(8.2,-3),e=up(4.4,-9.4),h=up(.4,-3.6);part(()=>{bar(t(a),t(e),3.6,3.4,K.skin);bar(t(e),t(h),3.6,3.8,K.glove)});part(()=>bar(t(h),t(up(-.2,-2)),3.2,2.6,K.skin))}
+ const k=o.can,w=o.puha||0,L0=o.look||0,hc=headAt(up,o),m=[hc[0]+Math.cos(L0)*6.6-Math.sin(L0)*4.6,hc[1]+Math.sin(L0)*6.6+Math.cos(L0)*4.6],q=[sF[0]+6.4+w*1.6,sF[1]+2.6+w*5.5],a=mix(-Math.PI/2,o.tilt??0,k)/*缶の底の向き*/+(k<.02?Math.PI:0),L=9
+ // 口元では飲み口が唇に。胸の前では立てて持つ
+ const top=[mix(q[0],m[0],k),mix(q[1]-4.6,m[1],k)],A0=mix(Math.PI/2,(o.tilt??0),k),d=[Math.cos(A0),Math.sin(A0)],n=[-d[1],d[0]],P=(u,v)=>t([top[0]+d[0]*u+n[0]*v,top[1]+d[1]*u+n[1]*v])
+ const H=[top[0]+d[0]*4.8+n[0]*3.2,top[1]+d[1]*4.8+n[1]*3.2];arm(sF,H,false,k>.5?-1:1)
+ // 緑のドラム缶：上下に太い輪が二本ずつ、薄緑のふたに小さな飲み口、胸に「E」
+ const rib=u=>u<1.7||u>L-1.5
+ const G=t(top).map(Math.round);
+ part(()=>{for(let b=-13;b<=13;b++)for(let a=-13;a<=13;a++){const u=a*d[0]+b*d[1]+.01,v=a*n[0]+b*n[1];if(u<0||u>L)continue;const R=rib(u);if(Math.abs(v)>(R?3.5:2.9))continue;let q=R?(v<-2?CANC.b[0]:v>1.2&&v<2.2?CANC.s[0]:CANC.b[2]):(v<-2.4?CANC.b[1]:v>1.9?CANC.b[2]:CANC.b[0]);if(u<.7)q=v>.6&&v<1.6?CANC.b[1]:CANC.s[0]
+  if(!R&&u>2&&u<7&&v<1.5&&v>-1.6)q=v>.5||!(Math.floor(u-2)&1)?INKE:CANC.b[2]
+  put(G[0]+a,G[1]+b,q)}})
+ part(()=>{bar(P(3.8,3.9),P(3.8,2.7),1.8,1.6,K.skin);bar(P(5.8,3.9),P(5.8,2.7),1.8,1.6,K.skin)})
 }
 // ---- ファースト
 const HEADF2=HEADF.map((q,i)=>i===9?'..rRRRFFFFFFFFFrR..':i===10?'..rGGRDFFFFFFFDr..':i===11?'..rgGRFDDDFDDDFr..':q) // 目をぎゅっとつぶった顔
@@ -132,10 +158,11 @@ function bust13(k,t){
  if(k==='spin'){P.rho=.62+b*.03;P.hb=[-30,-2]}
  if(k==='rain'){o.aim=.06+b*.03;o.aim2=-2.5-b*.03}
  if(k==='dark'){o.dark=true;o.glow=1;P.rho=-2.2;for(const g of [1,-1])wingP(q=>[q[0]*g,q[1]],-3,-19,31,1.15,b*.07,K.wing,g<0)}
+ if(k==='can'){o.can=1;o.look=-.5;o.tilt=-.4;P.lean=-.12;P.head=0}
  p13(o);cC.set(cA);cA.fill(0)
  // 1ドットを3×3に。角だけ周りの色でならして、輪郭を保ったまま大きくする
  const g=(x,y)=>x<0||y<0||x>=CW||y>=CH?0:cC[y*CW+x],X0=COX+BX[k][0],Y0=COY+BX[k][1]
  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const u=x-CW/2+X0*BZ+1,v=y-CH/2+Y0*BZ+1,i=Math.floor(u/BZ),j=Math.floor(v/BZ),p=u-i*BZ,q=v-j*BZ,E=g(i,j);let w=E
   const m=(BZ-1)/2,a=Math.sign(p-m),d=Math.sign(q-m);if(a&&d){const h=g(i+a,j),z=g(i,j+d);if(h===z&&h!==E&&g(i-a,j)!==h&&g(i,j-d)!==h)w=h}cA[y*CW+x]=w}
 }
-const BX={spin:[5,-33],rain:[4,-33],dark:[1,-34]}
+const BX={spin:[5,-33],rain:[4,-33],dark:[1,-34],can:[1,-34]}

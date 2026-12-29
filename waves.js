@@ -67,7 +67,7 @@ const busy=f=>f.dead||f.down||f.doom>0||f.grab||f.fling||f.lift
 const RUSH={every:3/*何回に一度*/,aim:1.05/*構え*/,fly:.45/*飛ぶ秒*/},JUST=.42/*線を引き終えてからの受付*/
 function takeTurn(g){
  if(TUT)return
- if(A.atk&&(A.atk.k==='counter'||A.atk.k==='spin'||A.atk.gun))return
+ if(A.atk&&(A.atk.k==='counter'||A.atk.k==='spin'||A.atk.gun||A.atk.can))return
  if(duty&&(busy(duty)||!foes.includes(duty))){duty=null;rest=REST*.6}
  if(duty||(rest-=g)>0)return;const l=foes.filter(f=>f.k==='eye'&&f.on&&!busy(f)&&f.t2>1);if(!l.length)return
  const m=l.filter(f=>f.u>.35);turn++;if(wi>0&&turn%RUSH.every===0&&m.length){duty=m[turn%m.length];duty.rush={st:'aim',t:0};snd.play('warn');return}
