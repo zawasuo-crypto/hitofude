@@ -493,6 +493,7 @@ function stepIn(dt){
   if(hot){const near2=tl.filter(f=>!f.dead).sort((p,q)=>hyp(p.x-b.x,mid(p)-b.y)-hyp(q.x-b.x,mid(q)-b.y)),t=near2[stat.guard%Math.min(2,near2.length||1)],a=t?Math.atan2(mid(t)-b.y,t.x-b.x):Math.atan2(-b.vy,-b.vx);shots.push({x:b.x,y:b.y,vx:Math.cos(a)*900,vy:Math.sin(a)*900,t:0,dmg:BACK,back:2,to:t,tr:[]});L.fl=.2;const z=L.fz?.42:.85/*大きな火花は線1本に一度だけ。来る弾を隠さない*/;if(!L.fz){L.fz=1;freeze=Math.max(freeze,.035);shake=Math.max(shake,.3)}if(n<5){fx.push({k:'rebound',x:b.x,y:b.y,t:0,d:.24,a,z});burst(b.x,b.y,z>.5?8:3,['#ffd24a','#fff'],340,z>.5?5:3)}hot2=true}
   if(!L.ride&&L.done&&!b.pr&&--L.hp<=0){for(let i=0;i<L.pts.length;i+=2)burst(L.pts[i].x,L.pts[i].y,1,['#ffc53a','#fff'],190,5);snd.play('parry')}}
   if(n){zoom=Math.max(zoom,1.02+Math.min(4,n)*.008);if(!(T-J.pg<.045)){J.pg=T;snd.play(hot2?'back':'ping');buzz(hot2?16:10)}}}
+ if(boss){trgHit(on);bgHit(W)}
  if(boss&&boss.mode==='dash'){const l=on(boss.x-20,boss.y,64);if(l&&!l.ride){const ok=isJust(l);stat.guard++;shatter(l);if(ok&&!(A.atk&&(A.atk.k==='spin'||A.atk.k==='rain'||A.atk.can)))counter(boss);else{boss.mode='move';boss.mt=0;boss.kb=900;freeze=.06}}}
  // 突進と線。引きたてなら反撃、それ以外は割られる
  if(!(A.atk&&(A.atk.k==='counter'||A.atk.k==='spin'||A.atk.k==='rain'||A.atk.can)))for(const f of foes)if(f.rush&&f.rush.st==='fly'&&!busy(f)&&f.x>A.x-20){const L=W.find(l=>!l.ride&&l.hp!==0&&l.pts.some((q,i)=>i&&near(f.x,f.y,l.pts[i-1],q)[0]<(f.big?50:32)));if(!L)continue;const ok=isJust(L);stat.guard++;shatter(L);if(ok){if(f.tri!=null)triHit(f);else counter(f);break}}
@@ -531,7 +532,9 @@ function bossStep(g){
  b.mt+=g;const go=(x,y,k=2.4)=>{b.x+=(x-b.x)*Math.min(1,g*k)+RUN*g*(b.mode==='dash'?0:.86);b.y+=(y-b.y)*Math.min(1,g*k)}
  const rage=b.hp<b.max*LEVEL[STAGE].rage,next=()=>{b.mode='move';b.mt=0}
  if(b.mode==='in'){go(hx,-250);if(b.mt>1.4){if(!gateTalk())next();else if(A.mode==='ground'&&!A.atk&&!cut||b.mt>4){next();balls=[];TALE=false;AFTER=true;tell(['b'+(STAGE+1)],()=>{setState('play');bossCall();snd.play('warn');A.safe=Math.max(A.safe,.8)})}}}
- else if(b.mode==='move'){go(hx,-215+Math.sin(b.t*1.3)*60);if(b.mt>LEVEL[STAGE].gap[rage?1:0]){b.mt=0;b.mode=(b.mate?TWIN.order:b.bell?BELL.order:b.mir?MIR.order:b.exe?EXE.order:b.hv?HV.order:['fan','low','ram','spiral','low','rain','call','ram','spiral'])[b.n++%9];b.k2=0;b.w=0;if(b.mate&&b.n%2===0&&b.mode!=='ram'&&b.mode!=='low')twinSwap(b);b.a=Math.atan2(by-b.y,A.x-b.x)-1.3;if(b.mode==='ram'||b.mode==='low')snd.play('warn')}}
+ else if(b.mode==='move'){go(hx,-215+Math.sin(b.t*1.3)*60);if(b.mt>LEVEL[STAGE].gap[rage?1:0]){b.mt=0;b.mode=b.hv?HV.order[b.n%9]:gatePick(b);b.n++;b.k2=0;b.w=0;if(b.mate&&b.n%2===0&&b.mode!=='ram'&&b.mode!=='low'&&b.mode!=='big')twinSwap(b);b.a=Math.atan2(by-b.y,A.x-b.x)-1.3;if(b.mode==='ram'||b.mode==='low')snd.play('warn')}}
+ else if(!STAGE&&trgStep(b,g,next,by));
+ else if(STAGE&&!b.hv&&bgStep(b,g,go,next,hx,by));
  else if(b.mate&&twinStep(b,g,go,next,rage,hx,by));
  else if(b.hv&&hvBoss(b,g,go,next,rage,hx,by));
  else if(b.exe&&execBoss(b,g,go,next,rage,hx,by));
@@ -546,7 +549,7 @@ function bossStep(g){
  else if(b.mode==='dash'){b.x+=(RUN-620)*g;b.y+=(by-b.y)*Math.min(1,g*2);if(hyp(b.x-A.x,(b.y-by)*.8)<66)hurt();if(b.x<cam.x-40)next()}
  else if(b.mode==='down'){b.x+=RUN*g+(cam.x+VW*.54-b.x)*Math.min(1,g*3);b.y=-78+Math.sin(Math.min(1,b.mt/.28)*Math.PI)*-26;if(b.mt>HEEL.down)next()}
  else if(b.mode==='stun'){b.x+=RUN*g+(cam.x+VW*.68-b.x)*Math.min(1,g*5);b.y+=(-120-b.y)*Math.min(1,g*4);if(!b.brk&&b.mt>2.2)next()}
- if(b.mode!=='dash'&&b.mode!=='stun'&&b.mode!=='down'&&!(b.fly>0))b.x=Math.max(b.x,cam.x+VW*.3)
+ if(!trgOn(b)&&b.mode!=='dash'&&b.mode!=='stun'&&b.mode!=='down'&&!(b.fly>0))b.x=Math.max(b.x,cam.x+VW*.3)
 }
 function tick(dt){
  jTick(dt);
@@ -662,7 +665,7 @@ function foeArt(f){const hp=f.hop>0?Math.sin(f.hop/.45*Math.PI)*34:0,q=f.sq||0,y
 function draw(g){
  DT=g;loBegin();back();c.save();if(shake>0&&!calm)c.translate(Math.round(rnd(-1,1)*shake*13/PX)*PX,Math.round(rnd(-1,1)*shake*13/PX)*PX);const CX=Math.round(cam.x/PX);camF=CX-cam.x/PX;c.translate(-CX*PX,-Math.round(cam.y/PX)*PX);execBack();hvBack();terrain();jBack();airBack();rendBack();shookBack();if(gate)sprite(gateE,gate+20,0,520,440,260,400,1,'',()=>gateArt(0,0,1.25))
  triArt();rushArt();lowArt();for(const l of lines)drawLine(l)
- sightArt();bellFx();mirFx();execFx();if(boss&&boss.mate)twinArt(boss);else if(boss&&boss.bell)bellBossArt(boss);else if(boss&&boss.mir)mirBossArt(boss);else if(boss&&boss.exe)execBossArt(boss);else if(boss&&boss.hv)hvBossArt(boss);else if(boss)sprite(bossE,boss.x,boss.y,370,360,185,170,12,(boss.hit>0)+boss.mode,()=>b5Gate(0,0,.86,boss.t,{hit:boss.hit>0,rage:boss.hp<boss.max*.45,charge:boss.mode==='ram'?boss.mt:0,rot:boss.mode==='down'?1.15+Math.sin(T*22)*.03:boss.mode==='stun'?Math.sin(T*9)*.14:boss.dead?boss.t0*.5:0}))
+ sightArt();bellFx();mirFx();execFx();if(boss&&STAGE&&!boss.hv)bgArt(boss);if(boss&&boss.mate)twinArt(boss);else if(boss&&boss.bell)bellBossArt(boss);else if(boss&&boss.mir)mirBossArt(boss);else if(boss&&boss.exe)execBossArt(boss);else if(boss&&boss.hv)hvBossArt(boss);else if(boss){if(!STAGE)trgArt(boss);sprite(bossE,boss.x,boss.y,370,360,185,170,12,(boss.hit>0)+boss.mode,()=>b5Gate(0,0,.86,boss.t,{hit:boss.hit>0,rage:boss.hp<boss.max*.45||trgOn(boss),charge:boss.mode==='ram'||boss.mode==='tri'?Math.min(1,boss.mt):boss.mode==='triw'||boss.mode==='trid'?1:0,rot:boss.mode==='down'?1.15+Math.sin(T*22)*.03:boss.mode==='stun'?Math.sin(T*9)*.14:boss.dead?boss.t0*.5:boss.mode==='trid'?-.35:boss.mode==='triw'?.3:0}))}
  if(boss&&boss.mode==='ram'){const k=boss.mt;c.fillStyle='rgba(255,50,45,'+(.16+.14*Math.sin(T*24))+')';c.fillRect(cam.x,boss.y-42*k,boss.x-cam.x,84*k)}
  oiBack();for(const f of foes)if(f.on)foeArt(f)
  oiArt()
