@@ -40,8 +40,8 @@ function tell(ids,then){
  endTrace(true);trace=null;pid=null;tip('');if(!CUTS[ids[0]])snd.slow(true);story={ids,q:ids.flatMap(k=>STORY[k].map(l=>[k,...l])),i:-1,t:0,n:0,a:0,then};setState('story');nextLine()
 }
 function nextLine(go){
- const s=story;if(!go){if(++s.i>=s.q.length){fadeOut();return}if(s.k&&s.q[s.i][0]!==s.k&&CUTS[s.q[s.i][0]]){fadeOut(false,true);return}}
- if(s.view&&/^(dash|off)$/.test(s.q[s.i][4])){nextLine();return} // 走る動きは戦場だけ
+ const s=story;if(!go){if(++s.i>=s.q.length){fadeOut();return}if(s.k&&s.q[s.i][0]!==s.k&&(CUTS[s.q[s.i][0]]||s.view)){fadeOut(/^[hm]/.test(s.q[s.i][0]),true);return}}
+ if(s.view&&s.q[s.i][0]!==s.at)viewSet(s,s.q[s.i][0])
  const [k,who,text]=s.q[s.i];s.act=s.q[s.i][4];$('skip').style.visibility=s.act==='chop'||s.act==='thanks'?'hidden':'';if(s.act==='loom'){s.hush=true;snd.fade(.5)}$('box').style.visibility=who?'':'hidden';const mad=s.act==='rage';$('line').className=mad?'mad':'';$('line').style.fontSize=mad&&text.length>30?'clamp(17px,5.5vw,22px)':'';if(mad&&!calm)$('box').animate([0,-9,8,-7,6,-4,3,0].map((x,i)=>({transform:`translate(${x}px,${i%2?4:-3}px)`})),{duration:480});if(s.act){if(s.act==='trap'&&!s.hush){s.hush=true;snd.fade(.15)}snd.play('fuku',s.act)}s.k=k;s.who=who;s.text=text;s.low=s.q[s.i][3];s.t=0;s.n=0;$('who').textContent=who;$('who').style.color=WHO[who];$('line').setAttribute('aria-label',text);$('line').textContent='';$('more').style.opacity=0;$('face').style.visibility=who==='天の声'?'hidden':''
 }
 // 物語の終わり：言葉を消し、ゆっくり暗くして、間を置いてから次の場面を開く。戦闘中の会話には入れない
@@ -92,14 +92,14 @@ function goAway(s,g){
  if(!/^(dash|halt|off)$/.test(s.act))return;const stop=VW*.4,o=A.away||0;A.away=s.act==='off'?o+g*620:s.act==='halt'?stop:Math.min(stop,o+g*330);A.legs=A.away>o&&s.act!=='halt';if(A.legs)A.walk+=(A.away-o)/RUN*1.15
 }
 // 場面が変わる暗転の間は、前の場面を描き続ける
-const scene2=dt=>story.fld?draw(.001):story.k==='end'?lastFair(dt):story.k==='lot'?fair(dt):hall(dt)
+const scene2=dt=>story.fld?draw(.001):story.view&&!CUTS[story.k]?viewStage(dt):story.k==='end'?lastFair(dt):story.k==='lot'?fair(dt):hall(dt)
 function storyStep(dt){
- const s=story;if(!s)return;if(s.out!=null){s.out+=dt;const f=s.f,k=Math.min(1,s.out/f.out);$('dark').style.opacity=k*k*(3-2*k);if(s.out>=f.out+f.hold){if(s.on){s.fld=false;s.out=null;s.a=0;nextLine(true);snd.form(CUTS[s.k]);snd.music(true);openUp(f.open);return}endStory();openUp(f.open);return}T+=dt;if(k<1)scene2(dt);return}
+ const s=story;if(!s)return;if(s.out!=null){s.out+=dt;const f=s.f,k=Math.min(1,s.out/f.out);$('dark').style.opacity=k*k*(3-2*k);if(s.out>=f.out+f.hold){if(s.on){s.fld=false;s.out=null;s.a=0;nextLine(true);viewTune(s.k);openUp(f.open);return}endStory();openUp(f.open);return}T+=dt;if(k<1)scene2(dt);return}
  s.a+=dt;s.t+=dt;T+=dt;if(s.act==='rage')shake=Math.max(0,.9-s.t*1.5);const slow=/^（…+）$|^…+ッ|♪/.test(s.text)?.16:s.act==='rage'?.022:s.act==='halt'?.1:.034,n=Math.min(s.text.length,Math.max(0,Math.floor((s.t-(s.act==='gift'?.8:0)/*斧を立ててから話す*/)/slow)));if(n!==s.n){s.n=n;$('line').textContent=s.text.slice(0,n);if(n%2&&!s.low)snd.play('type',s.who)}
  $('more').style.opacity=s.n>=s.text.length&&T%.9<.55?1:0
  if(s.act==='run'&&s.t>.85&&!s.hush){s.hush=true;snd.fade(.3)} // 走り去ったら曲を止め、静かな間を作る
  if(!s.who&&s.t>BEAT[s.act]){nextLine();return}
- if(!s.view)goAway(s,dt);if(s.view||CUTS[s.k])scene2(dt);else draw(TUT?dt:.001);DT=dt;face(s,dt)
+ if(!s.view||!CUTS[s.k])goAway(s,dt);if(s.view||CUTS[s.k])scene2(dt);else draw(TUT?dt:.001);DT=dt;face(s,dt)
 }
 $('talk').addEventListener('click',tapStory)
 $('skip').onclick=e=>{e.stopPropagation();fadeOut(true)}
@@ -108,7 +108,17 @@ document.addEventListener('visibilitychange',()=>{if(story&&story.out==null&&!st
 // タイトルから見直す
 const TALES=[['始まり','intro'],['福引','lot'],['門番','b1'],['撃破後','a1'],['双子の射手','b2'],['撃破後','a2'],['福音の鐘','b3'],['撃破後','a3'],['鏡の使徒','b4'],['撃破後','a4'],['処刑人','b5'],['撃破後','a5'],['天の目','b6+h6+m6'],['撃破後','a6'],['エンディング','end',1]]
 const canView=k=>k==='end'?seen.has('end')||seen.has('a6'):k==='a1'?seen.has('a1')||seen.has('b2'):!!CUTS[k]||k.split('+').every(q=>seen.has(q))
-function view(ids){snd.wake();$('talep').classList.remove('on');snd.form(CUTS[ids[0]]||3);snd.music(true);tell(ids,()=>{toTitle();taleList()});story.view=true}
+// 見直しの時も、戦いの前後の会話は、そのステージの戦場で流す
+function viewTune(k){if(CUTS[k]||k[0]!=='a'){snd.form(CUTS[k]||2);snd.music(true)}else snd.music(false);snd.slow(!CUTS[k])} // 撃破後は、本番と同じく曲なし
+function viewSet(s,k){
+ s.at=k;if(CUTS[k])return;if(/^[hm]/.test(k)&&boss){boss.hp=boss.max*(k[0]==='m'?.5:1);return}
+ setStage(+k[1]-1);sights=[];lanes=[];tolls=[];drops=[];mirrorReset();axes=[];reset();spawn(9000);cam.x=A.x-VW*.27;A.away=0;A.safe=0;if(k[0]!=='a'){bossNew();boss.mode='move'}
+}
+function viewStage(g){
+ const b=boss,k=Math.min(1,g*3);cam.d=0;F.y=-150+Math.sin(T*2.2)*7;if(b){b.t+=g;b.x+=(cam.x+VW-(VW>700?200:92)-b.x)*k;b.y+=(-235+Math.sin(b.t*1.3)*14-b.y)*k;if(b.mate)mateStep(b,g)}
+ tick(g);draw(g)
+}
+function view(ids){snd.wake();$('talep').classList.remove('on');viewTune(ids[0]);tell(ids,()=>{toTitle();taleList()});story.view=true;viewSet(story,ids[0]);viewTune(ids[0])}
 function taleList(){
  const l=$('tales');l.textContent='';const add=(t,ids,on,wide)=>{const b=document.createElement('button');if(wide)b.className='wide';b.textContent=on?t:'？？？';b.disabled=!on;if(!on)b.setAttribute('aria-label','まだ見ていない物語');b.onclick=()=>view(ids);l.append(b)}
  for(const [t,k,w] of TALES)add(t,k.split('+'),canView(k),w);add('通して見る',TALES.map(q=>q[1]).filter(canView).flatMap(q=>q.split('+')),true,1);$('talep').classList.add('on')

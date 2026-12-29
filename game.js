@@ -468,7 +468,7 @@ function stepIn(dt){
  if(boss){boss.kb=(boss.kb||0)*(1-Math.min(1,g*5));boss.x+=boss.kb*g*.5;bossStep(g)}
  takeTurn(g);sightStep(g);bellStep(g,W);mirrorStep(g,W);execStep(g,W);hvStep(g)
  // 次の波。全部倒すか、時間が来たら進む
- wt+=g;if(state==='play'&&!TUT&&!boss&&!gate&&!ending&&wt>(wi<0?1.2:1)&&(!foes.length||wt>WAVE_MAX)){wi++;if(wi<WAVES.length)sendWave();else{wi=WAVES.length;boss={k:'boss',x:cam.x+VW+160,y:-230,hp:BOSS[STAGE].hp,max:BOSS[STAGE].hp,t:0,mode:'in',mt:0,n:0};if(STAGE===1)newTwin(boss);if(STAGE===2)boss.bell=1;if(STAGE===3)boss.mir=1;if(STAGE===4)boss.exe=1;if(STAGE===5)boss.hv=1;snd.form(2);snd.play('change');if(!gateTalk())bossCall()}}
+ wt+=g;if(state==='play'&&!TUT&&!boss&&!gate&&!ending&&wt>(wi<0?1.2:1)&&(!foes.length||wt>WAVE_MAX)){wi++;if(wi<WAVES.length)sendWave();else{wi=WAVES.length;bossNew();snd.form(2);snd.play('change');if(!gateTalk())bossCall()}}
  if(foes.length)J.had=1;else if(J.had){J.had=0;wt=Math.min(wt,WAVE_MAX);if(!boss&&!gate&&!ending)wt=.2}
  if(gate&&A.x>gate-10&&!ending){ending=1;endT=0;snd.play('win');flash=.2;call('天界到達','#ffe39a')}
  // ファースト
@@ -479,6 +479,7 @@ function stepIn(dt){
 const at=(p,s)=>{const i=Math.min(p.length-2,Math.floor(s)),k=s-i;return{x:p[i].x+(p[i+1].x-p[i].x)*k,y:p[i].y+(p[i+1].y-p[i].y)*k}}
 function shatter(L){for(let i=0;i<L.pts.length;i+=2)burst(L.pts[i].x,L.pts[i].y,1,['#ffc53a','#fff'],240,5);L.hp=0;lines=lines.filter(l=>l!==L);if(L===trace){trace=null;snd.slow(false)}snd.play('ping');shake=Math.max(shake,.3)}
 function clearBalls(r){for(const b of balls)if(!b.dead&&hyp(b.x-A.x,b.y-A.y+58)<r+14){b.dead=1;burst(b.x,b.y,5,['#ff8a5a','#fff'],170)}}
+function bossNew(){boss={k:'boss',x:cam.x+VW+160,y:-230,hp:BOSS[STAGE].hp,max:BOSS[STAGE].hp,t:0,mode:'in',mt:0,n:0};if(STAGE===1)newTwin(boss);if(STAGE===2)boss.bell=1;if(STAGE===3)boss.mir=1;if(STAGE===4)boss.exe=1;if(STAGE===5)boss.hv=1}
 const bossCall=()=>{call(BOSS[STAGE].name,'#ff8a7a',STAGE?48:'');tip(BOSS[STAGE].tip,5)}
 function bossStep(g){
  const b=boss;b.t+=g;if(b.hit>0)b.hit-=g;const hx=cam.x+VW-(VW>700?200:92),by=A.y-60;if(b.mate){mateStep(b,g);if(b.fly>0)b.fly-=g}
@@ -627,7 +628,7 @@ function draw(g){
  singArt();if(TUT)tutArt();if(trace&&trace.move)drawLine(trace,true)
  for(const p of parts){const k=1-p.t/p.life;c.globalAlpha=Math.min(1,k*1.6);if(p.txt!=null)txt(p.txt,p.x,p.y,p.px,p.col);else{const q=Math.max(PX,Math.round(p.r*k*1.7/PX)*PX);c.fillStyle=p.col;c.fillRect(Math.round(p.x/PX)*PX,Math.round(p.y/PX)*PX,q,q)}c.globalAlpha=1}
  floorMirror();c.restore();if(earsUp()){const z=1+1.3*(calm?1:ease(clamp(story.t/.22,0,1))),X=F.x-cam.x,Y=F.y-cam.y+4,f=(x,m,W)=>z>1.01?clamp((m-x*z)/(1-z),0,W):x;loEnd(main,z,f(X,VW*.45,VW)*S,f(Y,VH*.42,VH)*S);return}
- {const z=calm?1:zoom,q=1-1/z;c.save();c.translate((A.x-cam.x+30)*q,(A.y-cam.y-60)*q);c.scale(1/z,1/z)}/*画面が寄っても表示は動かさない*/jWind();hud();jHud();bubble(g);if(cut)cutin();if(flash>0&&!calm){c.fillStyle='rgba(255,244,210,'+Math.min(.6,flash*4)+')';c.fillRect(0,0,VW,VH)}c.restore()
+ {const z=calm?1:zoom,q=1-1/z;c.save();c.translate((A.x-cam.x+30)*q,(A.y-cam.y-60)*q);c.scale(1/z,1/z)}/*画面が寄っても表示は動かさない*/jWind();if(!(story&&story.view)){hud();jHud()}bubble(g);if(cut)cutin();if(flash>0&&!calm){c.fillStyle='rgba(255,244,210,'+Math.min(.6,flash*4)+')';c.fillRect(0,0,VW,VH)}c.restore()
  loEnd(main,calm?1:zoom,(A.x-cam.x+30)*S,(A.y-cam.y-60)*S)
 }
 // 必殺技の割り込み絵
