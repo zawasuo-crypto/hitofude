@@ -9,7 +9,7 @@ const WAVE1=[
  {tip:'○を描け！ 必殺「冥府円舞」',pow:1,f:[...swarm(9,50),W1('eye',.82,280,'ring'),W1('eye',.5,420,'rain')]},
  {tip:'地を走る刃は、寸前の短い線で打ち返せる',low:1,f:[W1('eye',.86,170,'spiral'),W1('eye',.3,430,'rain'),W1('eye',.7,360,'fan')]},
  {tip:'∨を描け！ 必殺「魂葬連弾」',pow:1,f:[W1('eye',.86,130,'aim'),W1('eye',.8,290,'ring'),W1('eye',.5,420,'rain'),W1('eye',.12,380,'aim'),W1('knight',1.3,0)]},
- {f:[W1('eye',.76,260,'big',{big:1}),W1('eye',.14,400,'rain'),...swarm(4,60,170)]},
+ {tip:'敵から13へ線を引くと、鎖で飛びついて投げる',f:[W1('eye',.76,260,'big',{big:1}),W1('eye',.14,400,'rain'),...swarm(4,60,170)]},
  {tip:'Zを描け！ 奥義「堕天変貌」',pow:3,f:[W1('eye',.86,150,'spiral'),W1('eye',.72,350,'ring'),W1('eye',.4,430,'rain'),W1('eye',.12,360,'fan'),W1('knight',1.1,0),W1('knight',1.4,0),...swarm(6,60,80)]}
 ]
 let WAVES=WAVE1,STAGE=0

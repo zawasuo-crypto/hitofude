@@ -95,11 +95,11 @@ function p13(o){
  const P=o.pose||POSE.stand,t=frame(o,20),hip=[0,-P.h*LEG-1],up=(l,s=0)=>[hip[0]+Math.sin(P.lean)*l+Math.cos(P.lean)*s,hip[1]-Math.cos(P.lean)*l+Math.sin(P.lean)*s],dt=o.dt||.016,now=performance.now(),w=o.wind||[-500,1500]
  const cl=o.cloth||(p13.c??=new Cloth(3,5,4.4));if(!o.still)cl.t.forEach((q,i)=>q.step(...up(3,-4+i*2.4),w[0]*(.34-i*.05)+Math.sin(now/95+i*1.6)*110,w[1]*(.2+i*.16)+Math.cos(now/120+i)*70,dt))
  const leg=(s,a,back)=>{const hl=!back&&o.heel?1.5:1,p=[hip[0]+s,hip[1]],k=V(a[0],6.2*hl),q=[p[0]+k[0],p[1]+k[1]],e=V(a[1],5.8*hl),f=[q[0]+e[0],q[1]+e[1]],m=a[1]+1.4;part(()=>{bar(t(p),t(q),4,3.6,back?K.legB:K.leg);bar(t(q),t(f),3.6,3.4,back?K.legB:o.heel===true?K.red:K.boot);bar(t(f),t([f[0]+Math.sin(m)*2.6,f[1]+Math.cos(m)*2.6]),3.2,2.6,back?K.legB:o.heel===true?K.blade:K.boot)});part(()=>{const b=[mix(q[0],f[0],.35),mix(q[1],f[1],.35)],n=[Math.cos(a[1])*1.4,-Math.sin(a[1])*1.4];bar(t([b[0]-n[0],b[1]-n[1]]),t([b[0]+n[0],b[1]+n[1]]),1,1,back?K.skinB:K.skin)},false)}
- const sB=up(8,-3),sF=up(8,3),arm=(s,g,back,bd=1)=>{const [e,h]=ik(s,g,4.6,4.6,bd);part(()=>{bar(t(s),t(e),3.4,3.2,back?K.skinB:K.skin);bar(t(e),t(h),3.4,4,back?K.legB:K.glove)});return h},A=.17,to=(s,v)=>[s[0]+v[0]*A,s[1]+v[1]*A],dir=(s,a,l=9)=>[s[0]+Math.cos(a)*l,s[1]+Math.sin(a)*l],swing=o.swing!=null
+ const sB=up(8,-3),sF=up(8,3),arm=(s,g,back,bd=1)=>{const [e,h]=ik(s,g,4.6,4.6,bd);part(()=>{bar(t(s),t(e),3.4,3.2,back?K.skinB:K.skin);bar(t(e),t(h),3.4,4,back?K.legB:K.glove)});return h},A=.17,to=(s,v)=>[s[0]+v[0]*A,s[1]+v[1]*A],dir=(s,a,l=9)=>[s[0]+Math.cos(a)*l,s[1]+Math.sin(a)*l],swing=o.swing!=null,hand=(h,back)=>part(()=>bar(t(h),t([h[0]+.6,h[1]]),4.4,4.2,back?K.skinB:K.skin))
  if(o.dark){const f=Math.sin(now/110)*.16,k=o.wing??1;wingP(t,...up(8,-2),25*(.4+.6*k),k,f,K.wing,true);wingP(t,...up(8,-3),23*(.4+.6*k),k,f*1.3+.25,K.wing,false)}
  const fb=o.flat&&t([mix(sB[0],sF[0],.5),mix(sB[1],sF[1],.5)+2]);if(fb&&Math.sin(o.flat.q)<-.05)scytheF(fb,o.flat,5+o.far)
- if(o.can==null&&!swing&&o.aim2==null)scytheP(t,ik(sB,to(sB,P.hb),4.6,4.6,1)[1],P.rho,o.dark)
- leg(-1.4,P.lb,true);if(!swing&&o.can==null){if(o.aim2!=null){const h=arm(sB,dir(sB,o.aim2),true);gunP(t,h,o.aim2+(o.tw2||0))}else arm(sB,to(sB,P.hb),true)}
+ if(o.can==null&&!swing&&o.aim2==null&&!o.hug)scytheP(t,ik(sB,to(sB,P.hb),4.6,4.6,1)[1],P.rho,o.dark)
+ leg(-1.4,P.lb,true);if(o.hug)hand(arm(sB,[sB[0]+o.hug[2],sB[1]+o.hug[3]],true),true);else if(!swing&&o.can==null){if(o.aim2!=null){const h=arm(sB,dir(sB,o.aim2),true);gunP(t,h,o.aim2+(o.tw2||0))}else arm(sB,to(sB,P.hb),true)}
  // 裾：三つに裂けた布
  const Q=cl.t.map(q=>q.q);part(()=>{poly([up(7,-4),...Q[0].slice(1),...Q[1].slice(2).reverse()].map(t),K.lin);poly([up(7,-4),...Q[0].slice(1,5),Q[1][3],Q[1][4],Q[2][3],Q[2][4],Q[2][2],Q[2][1],up(5,3)].map(t),K.coat,(x,y)=>K.coat[(x*2+y*3+400)%17<3?1:0]);for(const q of Q)for(let i=1;i<4;i++)bar(t(q[i]),t(q[i+1]),3.4-i*.5,3-i*.6,K.coat)})
  if(!o.heel)leg(1.4,P.lf,false)
@@ -115,6 +115,7 @@ function p13(o){
   part(()=>{const S=[K.skin[2],K.skin[0],rgb('#6d5262'),K.skinB[0]];['.00000..','0000011.','02220011','00002011','33332013','00002011','.0000113','..33333.'].forEach((r,j)=>{for(let i=0;i<8;i++)if(r[i]!=='.')put(p[0]-4+(t.flip?7-i:i),p[1]-7+j,S[r[i]])})})}
  else if(o.fist){// 握り拳を突き出す：肩からの位置で指定。拳は少し大きく
   const F=o.fist,L=Math.hypot(...F)||1,u=[F[0]/L,F[1]/L],h=[sF[0]+F[0],sF[1]+F[1]],q=Math.max(0,5-L*.42),e=[sF[0]+F[0]*.5-u[1]*-q,sF[1]+F[1]*.5+u[0]*q],f=k=>[h[0]+u[0]*k,h[1]+u[1]*k];part(()=>{bar(t(sF),t(e),3.6,3.4,K.skin);bar(t(e),t(h),3.8,4.4,K.glove)});part(()=>bar(t(f(.6)),t(f(3)),5.6,5.2,K.skin));part(()=>{for(const s of [-1.3,1.3]){const p=t([f(3.4)[0]-u[1]*s,f(3.4)[1]+u[0]*s]);put(Math.round(p[0]),Math.round(p[1]),K.skinB[0])}},false)}
+ else if(o.hug)hand(arm(sF,[sF[0]+o.hug[0],sF[1]+o.hug[1]],false,o.hug[1]<0?-1:1),false) // 素手
  else if(o.grip!=null)arm(sF,dir(sF,o.grip),false)
  else if(o.wave>0){const k=o.wave,h=[sF[0]+mix(3,-8.6+o.waveA*1.2,k),sF[1]+mix(8,-9.5,k)],e=[mix(sF[0],h[0],.5)-1.6,mix(sF[1],h[1],.5)+2],a=-Math.PI/2+o.waveA*.85,f=(d,l)=>[h[0]+Math.cos(a+d)*l,h[1]+Math.sin(a+d)*l];part(()=>{bar(t(sF),t(e),3.4,3.2,K.skin);bar(t(e),t(h),3.4,4,K.glove);bar(t(h),t(f(0,3)),4,4.4,K.skin);for(const d of [-.5,0,.5])bar(t(f(d,3)),t(f(d,6)),1.6,1.4,K.skin)})}
  else{const h=arm(sF,to(sF,P.hf),false);gunP(t,h,.25+P.lean)}
