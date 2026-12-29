@@ -119,7 +119,7 @@ function unleash(k){
  if(k==='dark'){A.dark=DARK+.7;A.rent=false;A.pw=pow;A.atk={k,t:0,d:.72};A.safe=Math.max(A.safe,1);zoomTo=1.2}
 }
 // 魂葬連弾：画面の敵を全員ロックオン → 輪に合わせて撃つ。成功するたびに速くなり、最高10回。外したらそこまで → 銃口の煙を吹き消すと、成功した数の分だけ全員に大ダメージ
-const GUN={n:10/*最高回数*/,first:.8,gap:[.6,.27]/*輪の間隔。成功するたびに速く*/,dmg:4,boss:3,end:[3,57]/*とどめ：基本と、10回成功した時の上乗せ*/,bend:[2,68],pow:2.5/*終盤ほど大きく伸びる*/,smoke:.95/*煙がのぼる秒*/,bang:.16}
+const GUN={n:10/*最高回数*/,first:.8,gap:[.6,.27]/*輪の間隔。成功するたびに速く*/,dmg:4,boss:3,end:[3,57]/*とどめ：基本と、10回成功した時の上乗せ*/,bend:[2,68],pow:2.5/*終盤ほど大きく伸びる*/,smoke:.95/*煙がのぼる秒*/,bang:.16,flip:6/*この回数から、宙返りしながら撃つ*/,high:[112,15]/*跳ぶ高さと、1発ごとの上乗せ*/,land:.36}
 const inSight=()=>{const l=foes.filter(f=>f.on&&!f.dead&&(f.lift||!busy(f))&&f.x>cam.x-10&&f.x<cam.x+VW-4).sort((a,b)=>a.x-b.x);if(boss&&!boss.dead&&boss.x<cam.x+VW+40)l.push(boss);return l}
 function gunOn(){
  const l=inSight(),n=GUN.n,g=Array.from({length:n},(_,i)=>l.length>n?l.filter((_,j)=>j%n===i):l.length?[l[i%l.length]]:[]);if(A.mode==='line'){A.line=null;A.mode='air'}A.leap=false;A.gunT=0;A.spin=0;A.rot=0;A.vy=0;lines=[];clearBalls(1e4)
@@ -127,17 +127,26 @@ function gunOn(){
 }
 function gunShot(K,ok){
  const S=K.gun,g=S.g[S.i],e=g.find(f=>!f.dead);S.i++;S.q=S.g.slice(S.i).flat().filter(f=>!f.dead);S.t=0;S.st=0;S.ok=ok;S.dur=mix(...GUN.gap,(S.i-1)/(S.n-2));if(ok)S.hit++;else{S.i=S.n;S.q=[]}
- const X=A.x,Y=A.y-62,a=e?Math.atan2(mid(e)-Y,e.x-X):-.3;A.aim=a;A.aim2=a;A.kick=1;const m=[X+Math.cos(a)*46,Y+Math.sin(a)*46];fx.push({k:'muzzle',x:m[0]+Math.cos(a)*14,y:m[1]+Math.sin(a)*14,a,t:0,d:.12});snd.play('gun')
+ if(ok&&S.hit===GUN.flip){S.fly=1;S.hy=0;snd.play('blow');fx.push({k:'dust',x:A.x,y:A.y,t:0,d:.4},{k:'ring',x:A.x,y:A.y-20,t:0,d:.3,r:120,col:'#fff'})}
+ if(ok&&S.fly){S.ex=[.06,.12];S.e=e}
+ const X=A.x,Y=A.y-62+(S.hy||0),a=e?Math.atan2(mid(e)-Y,e.x-X):-.3;A.aim=a;A.aim2=a;A.kick=1;const m=[X+Math.cos(a)*46,Y+Math.sin(a)*46];fx.push({k:'muzzle',x:m[0]+Math.cos(a)*14,y:m[1]+Math.sin(a)*14,a,t:0,d:.12});snd.play('gun')
  if(!ok){S.l.push({x:m[0],y:m[1],X:X+Math.cos(a-.2)*900,Y:Y+Math.sin(a-.2)*900,t:0,no:1});snd.play('ping');return}
  for(const f of g)if(!f.dead){S.l.push({x:m[0],y:m[1],X:f.x+Math.cos(a)*300,Y:mid(f)+Math.sin(a)*300,t:0});f.gm=K;f.sq=1;f.hit=.09;if(f.k==='boss')harm(f,GUN.boss*(f.mode==='stun'?.5:1),'holy');else f.hp=Math.max(.5,f.hp-GUN.dmg);fx.push({k:'x',x:f.x,y:mid(f),t:0,d:.24,a:S.i&1?.7:-.7},{k:'ring',x:f.x,y:mid(f),t:0,d:.26,r:110,col:'#fff'});burst(f.x,mid(f),14,['#ff4246','#fff','#ffd24a'],320,5)}
  snd.play('mark',S.i+2);shake=Math.max(shake,.4);freeze=.05;zoom=Math.max(zoom,1.05+S.i*.007);if(S.i>6&&!calm)J.lines=.35;buzz(18)
 }
+// 6発目から：後ろ宙返りをしながら撃つ。1発ごとに1回転し、輪が重なる瞬間に正面を向く
+function gunFly(S,g){
+ if(S.i<S.n){const u=Math.min(1,S.st/(S.dur+.09));S.hy+=(-(GUN.high[0]+(S.hit-GUN.flip)*GUN.high[1])*(A.mode==='ground'?1:.6)-S.hy)*Math.min(1,g*11);S.u=u;S.rot=-TAU*mix(u,ease(u),.5)}
+ else{if(S.ld==null){S.ld=0;S.h0=S.hy;S.r0=S.rot<-TAU+.01?0:S.rot||0}S.ld+=g;const v=Math.min(1,S.ld/GUN.land);S.u=v;S.hy=S.h0*(1-v*v);S.rot=mix(S.r0,-TAU,Math.min(1,v*1.15));if(v>=1){S.fly=0;S.hy=0;S.rot=0;S.st=.12;A.sv=-2.4;shake=Math.max(shake,.35);fx.push({k:'dust',x:A.x,y:A.y,t:0,d:.45});snd.play('boss',1)}}
+ // 空中では、1回の成功で二丁から続けて撃つ（当たりは最初の1発だけ）
+ while(S.ex&&S.ex.length&&S.st>=S.ex[0]){S.ex.shift();const e=S.e;if(!e)break;const Y=A.y-62+S.hy,a=Math.atan2(mid(e)-Y,e.x-A.x)+rnd(-.09,.09),mx=A.x+Math.cos(a)*46,my=Y+Math.sin(a)*46;S.l.push({x:mx,y:my,X:e.x+Math.cos(a)*300,Y:mid(e)+Math.sin(a)*300,t:.05});fx.push({k:'muzzle',x:mx+Math.cos(a)*14,y:my+Math.sin(a)*14,a,t:0,d:.1});A.kick=1;snd.play('shot');for(let i=0;i<2;i++)parts.push({x:A.x+rnd(-10,10),y:Y,vx:rnd(-260,-60),vy:rnd(-220,-60),r:4,col:i?'#ffd24a':'#dfab36',t:0,life:.5})}
+}
 const muzzle=()=>[A.x+37,A.y-90]
 function gunStep(K,g){
- const S=K.gun;K.t=.5;A.safe=Math.max(A.safe,.6);if(A.mode==='air')A.vy=0;S.st+=g;for(const l of S.l)l.t+=g;S.l=S.l.filter(l=>l.t<.22)
+ const S=K.gun;K.t=.5;A.safe=Math.max(A.safe,.6);if(A.mode==='air')A.vy=0;S.st+=g;if(S.fly)gunFly(S,g);for(const l of S.l)l.t+=g;S.l=S.l.filter(l=>l.t<.22)
  for(const p of S.s){p.t+=g;p.x+=cam.d+p.vx*g;p.y+=p.vy*g;p.vx+=(Math.sin(p.t*5+p.o)*26+(p.b?0:-10)-p.vx)*Math.min(1,g*(p.b?.8:3))}S.s=S.s.filter(p=>p.t<p.d)
  if(S.ph===0){if(S.i<S.n&&!S.g[S.i].some(f=>!f.dead)){S.i=S.n}
-  if(S.i>=S.n){if(S.st>.3){S.ph=1;S.t=0;zoomTo=1.62}return}
+  if(S.i>=S.n){if(S.st>.3&&!S.fly){S.ph=1;S.t=0;zoomTo=1.62}return}
   if(S.st<.09)return;S.t+=g;if(S.t>S.dur+NOTE.win)gunShot(K,false);return}
  S.t+=g;const [mx,my]=muzzle()
  if(S.ph===1){if(S.t>.22&&(S.w=(S.w||0)-g)<=0){S.w=.045;S.s.push({x:mx+rnd(-2,2),y:my,vx:0,vy:-rnd(80,115),r:rnd(4,7.5),t:0,d:1.1,o:rnd(0,6)})}
@@ -565,7 +574,8 @@ function drawHero(g){
    if(K.t>.17){const L=Math.min(210,A.y-K.y0+40),w=34,dx=clamp((A.x-K.x0)/Math.max(40,A.y-K.y0),-1.2,1.2);for(const [q,col] of [[1,'#ff2a3a'],[.62,'#ffb09a'],[.28,'#fff']]){c.fillStyle=col;c.beginPath();c.moveTo(x+22-w*q,y-34);c.lineTo(x+22-dx*L*(.6+q*.4),y-34-L*(.6+q*.4));c.lineTo(x+22+w*q,y-34);c.quadraticCurveTo(x+22,y+16*q,x+22-w*q,y-34);c.fill()}}}
   else{const C=clip('slam',.05+K.t-K.land);use(C);o.swing=C.r;crescent(x+4,y-46,150,-1.2,C.r,clamp((K.d-K.t)/.2,0,1))}}
  else if(K&&K.gun){fast=true;const S=K.gun;o.aim=A.aim;o.aim2=A.aim2
-  if(S.ph===0){const q=S.st,n=GPOSE[(S.i-1+8)%8];if(S.i===0||q>.42){use({h:58,lean:.12,head:.05,lf:[.8,-.05],lb:[-.6,-.95]});const e=S.g[S.i]&&S.g[S.i][0];if(e){A.aim+=(Math.atan2(mid(e)-A.y+62,e.x-A.x)-A.aim)*.3;o.aim=o.aim2=A.aim}}else{const C=n[0]==='r'?RAIN[+n[1]]:clip(n,Math.min(.42,q+.045));use(n[0]==='r'?{...C,rot:0}:C,A.mode==='ground'?.9:.55);o.aim=A.aim-o.rot;o.aim2=(n==='g2'?A.aim2-2.2:n[0]==='r'?mix(A.aim2,C.b,.5):A.aim2)-o.rot+.06;const u=(q-.2)/.2;if(u>0&&n!=='g3')o.tw=-ease(clamp(u,0,1))*TAU}o.kick=A.kick}
+  if(S.fly){const k=Math.sin(Math.PI*S.u);y+=S.hy;use({h:mix(70,44,k),lean:mix(-.3,.1,k),head:mix(.25,-.1,k),lf:[mix(1.25,1.9,k),mix(1.0,-.5,k)],lb:[mix(-.85,1.2,k),mix(-1.35,-1.1,k)]});o.rot+=S.rot;const e=S.st>.13&&S.g[S.i]&&S.g[S.i][0];if(e)A.aim+=(Math.atan2(mid(e)-A.y+62-S.hy,e.x-A.x)-A.aim)*.3;o.aim=A.aim-o.rot;o.aim2=A.aim-o.rot+(S.st<.2?.1:.5);o.wind=[-1400*Math.cos(S.rot),-1800*k+400];o.kick=A.kick}
+  else if(S.ph===0){const q=S.st,n=GPOSE[(S.i-1+8)%8];if(S.hit===GUN.flip-1&&S.i<S.n&&q>.22){const w=clamp((q-.22)/.16,0,1);use({h:mix(58,38,w),lean:mix(.12,.3,w),head:-.1,lf:[1.4,.1],lb:[-.35,-1.6]});const e=S.g[S.i]&&S.g[S.i][0];if(e)A.aim+=(Math.atan2(mid(e)-A.y+62,e.x-A.x)-A.aim)*.3;o.aim=A.aim-o.rot;o.aim2=o.aim+.1}else if(S.i===0||q>.42){use({h:58,lean:.12,head:.05,lf:[.8,-.05],lb:[-.6,-.95]});const e=S.g[S.i]&&S.g[S.i][0];if(e){A.aim+=(Math.atan2(mid(e)-A.y+62,e.x-A.x)-A.aim)*.3;o.aim=o.aim2=A.aim}}else{const C=n[0]==='r'?RAIN[+n[1]]:clip(n,Math.min(.42,q+.045));use(n[0]==='r'?{...C,rot:0}:C,A.mode==='ground'?.9:.55);o.aim=A.aim-o.rot;o.aim2=(n==='g2'?A.aim2-2.2:n[0]==='r'?mix(A.aim2,C.b,.5):A.aim2)-o.rot+.06;const u=(q-.2)/.2;if(u>0&&n!=='g3')o.tw=-ease(clamp(u,0,1))*TAU}o.kick=A.kick}
   else{const u=S.ph===1?S.t:9,b=S.ph===2?clamp(S.t/.08,0,1)*clamp(1-(S.t-.25)/.2,0,1):0;use({h:73,lean:-.06+b*.2,head:-.05-b*.2,lf:[.34,.05],lb:[-.3,-.3]});o.aim=-.1;o.tw=-1.45-(1-ease(clamp(u/.3,0,1)))*TAU*2;o.aim2=1.9;o.tw2=0;o.kick=0}}
  else if(K&&K.k==='dark'){fast=true;const C=clip('dark',K.t);use(C);o.wing=C.wing;o.wind=K.t<.26?[-300,1600]:[-3600,-2400]}
  else if(A.gunT>0){const n=['g1','g2','g3'][A.gv],C=clip(n,Math.min(.42,A.gt||0)),leg=A.mode==='ground'?.9:.55;use(C,leg);if(n==='g3'){fast=true}o.aim=A.aim-o.rot;o.aim2=n==='g2'?A.aim2-o.rot-2.2:A.aim2-o.rot+.06;o.kick=A.kick;const u=(A.gt-.24)/.18;if(u>0&&n!=='g3'){o.tw=-ease(clamp(u,0,1))*TAU;}if(n==='g2')o.tw2=(A.gt||0)*26}
