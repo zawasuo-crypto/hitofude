@@ -46,30 +46,9 @@ function bellBoss(b,g,go,next,rage,hx,by){
  return false
 }
 function bellFx(){
- for(const d of drops)if(d.y==null){const x=cam.x+d.u*VW,k=d.t/BELL.lane;c.fillStyle='rgba(255,42,58,'+(.13+.2*k)+')';c.fillRect(x-30,cam.y,60,-cam.y);c.fillStyle=k>.7?'#fff':'#ff2a3a';c.beginPath();c.moveTo(x-22,-30);c.lineTo(x+22,-30);c.lineTo(x,-4);c.fill()}else sprite(dropE,d.x,d.y,110,120,55,60,10,'',()=>bellArt(0,0,.52,T*3,{}))
+ for(const d of drops)if(d.y==null){const x=cam.x+d.u*VW,k=d.t/BELL.lane;c.fillStyle='rgba(255,42,58,'+(.13+.2*k)+')';c.fillRect(x-30,cam.y,60,-cam.y);c.fillStyle=k>.7?'#fff':'#ff2a3a';c.beginPath();c.moveTo(x-22,-30);c.lineTo(x+22,-30);c.lineTo(x,-4);c.fill()}else sprite(dropE,d.x,d.y,120,130,60,65,10,'',()=>b5Bell(0,0,.52,T*3,{}))
  for(const w of tolls){const k=w.past?1-w.past/.3:1;c.save();c.globalAlpha=clamp(k,0,1);c.beginPath();c.arc(w.x,w.y,w.r,0,TAU);strokes([[INKC,17],['#ff2a3a',12],['#ffb09a',5],['#fff',2.4]]);c.beginPath();c.arc(w.x,w.y,Math.max(1,w.r-24),0,TAU);strokes([['#ff2a3a',4]]);c.restore()
   if(!w.past){const a=Math.atan2(w.y-A.y+54,w.x-A.x-4),D=hyp(w.x-A.x-4,w.y-A.y+54);justMark(A.x+4+Math.cos(a)*TOLL.at,A.y-54+Math.sin(a)*TOLL.at,a+Math.PI/2,(D-TOLL.at-w.r)/w.v)}}
 }
 const dropE={},bellE={}
-// 鐘。金の胴に、赤い一つ目
-function bellArt(x,y,k,t,o={}){
- c.save();c.translate(x,y);c.scale(k,k);const h=o.hit,s=o.sw||0;c.translate(0,-70);c.rotate(s);c.translate(0,70)
- c.save();c.translate(-s*46,64);grp([[ell(0,0,13,14),'#bf7f1c','#8a4a1c','#ffd24a']],2);c.restore()
- grp([[D('M-13 -66C-13 -88 13 -88 13 -66L7 -62C6 -76 -6 -76 -7 -62Z'),'#dfab36','#8a4a1c','#fff2a4'],[D('M-20 -62C-46 -54 -42 -4 -52 26C-56 40 -64 46 -66 56L66 56C64 46 56 40 52 26C42 -4 46 -54 20 -62C10 -68 -10 -68 -20 -62Z'),h?'#fff':o.rage?'#ff9a2e':'#ffc53a',h?'#fff':o.rage?'#a3161f':'#a8681c','#fff2a4']],3)
- fl('M-47 6C-20 14 20 14 47 6L49 16C20 24 -20 24 -49 16Z','#a8681c');fl('M-61 44C-24 54 24 54 61 44L65 55H-65Z','#dfab36');ln('M-34 -44C-18 -38 18 -38 34 -44','#a8681c',3)
- if(!o.plain){fl('M-26 -14C-14 -32 14 -32 26 -14C14 0 -14 0 -26 -14Z','#1a0a1c');fl(ell(0,-15,9,10),'#ff2a3a');fl(ell(-1,-15,3,8),'#ffe08a')}
- fl('M-36 -30C-40 -14 -40 4 -44 22L-37 24C-34 6 -34 -14 -30 -34Z','#fff2a4');c.restore()
-}
-// 鐘つき：大鐘の上に座り、槌を振る
-function ringerArt(b){
- const w=b.ring||0,s=Math.sin(b.t*9)*w*.34+Math.sin(b.t*1.6)*.05,R=b.hp<b.max*.45,h=b.hit>0,up=['toll','grand','drop'].includes(b.mode);c.save();c.translate(0,Math.sin(b.t*2)*4+16)
- c.save();c.translate(0,-10);for(const q of [-1,1]){c.save();c.scale(q,1);c.translate(40,-20);c.rotate(-.1+Math.sin(b.t*4)*.1);c.scale(-.62,.62);wingArt(Math.sin(b.t*4)*.6,q<0,['#fffaf4','#cbbccc','#ffe672','#dfab36','#ffffff','#e6dce8']);c.restore()}c.restore()
- bellArt(0,6,1.02,b.t,{hit:h,rage:R,sw:s})
- // 本体
- c.translate(6,-78);const m=up?w>.55?1.15:-.75-Math.min(.5,(1-w)*.5):-.35
- grp([[D('M-22 24C-26 2 -18 -14 0 -16C18 -14 26 2 24 24C12 30 -12 30 -22 24Z'),'#2c8c94','#1d5f70','#8fe6dc'],[D('M-19 -16C-22 -46 20 -48 21 -18C20 -6 -16 -4 -19 -16Z'),'#2c8c94','#1d5f70','#8fe6dc']],2.4)
- grp([[D('M-19 -20C-18 -36 6 -38 8 -21C8 -10 0 -5 -7 -5C-15 -7 -19 -12 -19 -20Z'),h?'#fff':'#fffdf0','#cbbccc','#fff']],2);fl('M-16 -22L-8 -20L-9 -16L-16 -17Z','#1a0a1c');fl('M-3 -20L5 -22L5 -17L-2 -16Z','#1a0a1c');fl('M-8 -36L-4 -28L-8 -20L-12 -28Z','#ffc53a')
- c.save();c.translate(1,-50);ln(ell(0,0,19,6),INKA,6);ln(ell(0,0,19,6),R?'#ff5a48':'#ffd24a',3);c.restore()
- c.save();c.translate(-12,8);c.rotate(-m);ln('M0 4L0 -52',INKA,9);ln('M0 4L0 -52','#8a4a1c',5);grp([[D('M-24 -70H24V-46H-24Z'),'#c23a2b','#74181d','#f08060'],[D('M-29 -72H-20V-44H-29ZM20 -72H29V-44H20Z'),'#ffd24a','#a8681c','#fff2a4']],2.2);grp([[ell(0,0,7,7),'#fffdf0','#cbbccc','#fff']],1.8);c.restore();c.restore()
-}
-const bellBossArt=b=>sprite(bellE,b.x,b.y,360,360,180,190,14,(b.hit>0)+b.mode,()=>{c.save();c.rotate(b.mode==='down'?1.15+Math.sin(T*22)*.03:b.mode==='stun'?Math.sin(T*9)*.14:b.dead?b.t0*.5:b.mode==='ram'?.3*Math.min(1,b.mt*1.6):b.mode==='dash'?-.45:0);c.scale(.95,.95);ringerArt(b);c.restore()})
+const bellBossArt=b=>sprite(bellE,b.x,b.y,450,430,225,235,14,(b.hit>0)+b.mode,()=>{c.save();c.rotate(b.mode==='down'?1.15+Math.sin(T*22)*.03:b.mode==='stun'?Math.sin(T*9)*.14:b.dead?b.t0*.5:b.mode==='ram'?.3*Math.min(1,b.mt*1.6):b.mode==='dash'?-.45:0);c.scale(.95,.95);b5Ringer(b);c.restore()})

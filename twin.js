@@ -44,25 +44,10 @@ function twinStep(b,g,go,next,rage,hx,by){
  if(b.mode==='arain'){go(hx,-330);const n=rage?5:4;if(b.k2<n&&b.mt>.3+b.k2*.42){const i=b.k2++,u=(A.x-cam.x)/VW;b.sq=m.sq=1;for(const d of [[0,.3,-.2],[.14,-.13,.42],[0,.2,.5]][i%3])lanes.push({u:clamp(u+d,.04,.8),t:0,c:i&1?1:2});snd.play('mark',2)}if(b.mt>.6+n*.42+BOW.lane)next();return true}
  return false
 }
-// 仮面をつけた、片翼の射手
-function archerArt(x,y,k,t,o={}){
- const f=Math.sin(t*4),P=o.c?['#d58ae0','#8a3a94','#5a2266']:['#7fe3ff','#5fa6dc','#1d5f70'],h=o.hit;c.save();c.translate(x,y+f*3);c.scale(k*(o.flip?-1:1),k);if(o.rot)c.rotate(o.rot)
- // 光輪と、片方だけの翼
- c.save();c.translate(4,-62);ln(ell(0,0,30,30),INKA,7);ln(ell(0,0,30,30),o.rage?'#ff5a48':'#ffd24a',3.6);for(let i=0;i<4;i++){c.save();c.rotate(i*TAU/4+t*.8);fl('M-4 -28L0 -43L4 -28Z',o.rage?'#ff5a48':'#ffd24a');c.restore()}c.restore()
- c.save();c.translate(12,-22);c.scale(-.78,.78);wingArt(f*.8,false,['#fffaf4','#cbbccc',P[0],P[1],'#ffffff','#e6dce8']);c.restore()
- // 衣
- grp([[D(`M-14 -30C-22 0 -20 28 ${-10+f*4} 58L${4+f*5} 40L${16+f*7} 66C26 34 26 -4 15 -30Z`),h?'#fff':'#fff8f4','#b7b0be','#fff'],[D(`M-15 -32C-20 -14 -16 -2 -12 8L0 0L13 9C19 -4 20 -18 15 -32Z`),P[1],P[2],P[0]]],2.4);fl('M-12 6L0 -2L13 7L12 12L0 3L-11 11Z','#ffd24a')
- // 頭巾と仮面
- grp([[D('M-21 -52C-24 -82 24 -86 25 -54C26 -40 22 -32 14 -28L-12 -28C-19 -34 -21 -42 -21 -52Z'),P[1],P[2],P[0]]],2.4)
- grp([[D('M-20 -54C-19 -70 8 -72 10 -54C11 -42 2 -32 -7 -31C-15 -34 -20 -44 -20 -54Z'),h?'#fff':'#fffdf0','#cbbccc','#fff']],2);fl('M-18 -54L-9 -57L-8 -50L-16 -48Z','#1a0a1c');fl(ell(-12,-52,2.6,2.6),'#ff2a3a');fl('M-2 -57L6 -54L5 -48L-3 -50Z','#1a0a1c');fl(ell(1,-52,2.6,2.6),'#ff2a3a');fl('M-5 -70L-1 -60L-5 -52L-8 -60Z',P[0])
- // 弓
- const d=o.pull||0;c.save();c.translate(-30,-18);c.rotate(o.a||0);ln('M-2 -46C-24 -30 -26 -10 -20 0C-26 10 -24 30 -2 46',INKA,11);ln('M-2 -46C-24 -30 -26 -10 -20 0C-26 10 -24 30 -2 46','#dfab36',6.5);ln('M-4 -40C-20 -28 -22 -10 -17 0','#fff2a4',2.4);ln(`M-2 -46L${2+d*24} 0L-2 46`,'#fff',2);if(d>.05){ln(`M${2+d*24} 0L${-34+d*16} 0`,INKA,7);ln(`M${2+d*24} 0L${-34+d*16} 0`,P[0],3.6);fl(`M${-46+d*16} 0L${-32+d*16} -8L${-32+d*16} 8Z`,'#fff')}
- grp([[ell(2+d*22,1,6,6),'#fffdf0','#cbbccc','#fff'],[ell(-18,1,6,6),'#fffdf0','#cbbccc','#fff']],1.8);c.restore();c.restore()
-}
 const twinE=[{},{}],arrowE=[{},{},{}]
 function twinArt(b){
  const S=f=>sights.find(s=>s.f===f),one=(f,e,cl,flip)=>{const s=S(f),down=b.mode==='down'&&!f.of,pull=s?clamp(s.t/s.d,0,1):['cross','duo','arain'].includes(b.mode)?.35+.35*Math.sin(b.mt*14):0;let a=s?s.a:Math.atan2(A.y-54-f.y,A.x-f.x);a=flip?-a:a-Math.PI;a=flip?Math.atan2(Math.sin(a),Math.cos(a)):Math.atan2(Math.sin(a),Math.cos(a))
-  if(b.mode==='arain')a=1.2;a=clamp(a,-1.3,1.3);sprite(e,f.x,f.y+(b.mode==='down'&&!f.of?20:0),330,330,165,165,14,(f.hit>0)+b.mode+cl+(pull>.8),()=>archerArt(0,18,1.12,f.t+cl,{c:cl,hit:f.hit>0,rage:b.hp<b.max*.45,pull,a:flip?a:a,flip,rot:down?-1.15+Math.sin(T*22)*.03:b.mode==='stun'&&!f.of?Math.sin(T*9)*.16:b.dead?b.t0*(flip?.5:.9):b.mode==='ram'&&!f.of?-.25*Math.min(1,b.mt*2):b.mode==='dash'&&!f.of?-.5:0}))}
+  if(b.mode==='arain')a=1.2;a=clamp(a,-1.3,1.3);sprite(e,f.x,f.y+(b.mode==='down'&&!f.of?20:0),390,370,195,190,14,(f.hit>0)+b.mode+cl+(pull>.8),()=>b5Archer(0,18,1.12,f.t+cl,{c:cl,hit:f.hit>0,rage:b.hp<b.max*.45,pull,a:flip?a:a,flip,rot:down?-1.15+Math.sin(T*22)*.03:b.mode==='stun'&&!f.of?Math.sin(T*9)*.16:b.dead?b.t0*(flip?.5:.9):b.mode==='ram'&&!f.of?-.25*Math.min(1,b.mt*2):b.mode==='dash'&&!f.of?-.5:0}))}
  one(b.mate,twinE[1],1-b.side,true);one(b,twinE[0],b.side,false)
 }
 function arrowArt(b){c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx));fl('M-40 -3.5L6 -3.5L6 -11L25 0L6 11L6 3.5L-40 3.5Z',INKC);fl('M-38 -1.8L8 -1.8L8 -7.5L21 0L8 7.5L8 1.8L-38 1.8Z',HUE[b.c]);fl('M-10 -1.6L8 -1.6L8 -4L17 0L8 4L8 1.6L-10 1.6Z','#fff');fl('M-42 -9L-26 -2V2L-42 9L-36 0Z',HUE[b.c]);c.restore()}

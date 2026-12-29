@@ -32,7 +32,7 @@ function lastFair(g){
   if(on('gift')&&!s.hit&&s.t>=ED.pull){s.hit=1;shake=1;buzz(50)}
   const jolt=on('gift')&&s.t>ED.pull?Math.max(0,1-(s.t-ED.pull)*6)*2*u*(Math.floor(T*40)%2?1:-1):0,bx=x+(raise>0&&!sw?Math.sin(T*80)*1.2:0)
   doll(edE.m,bx,Y+3*u,walk||on('gift')||on('chop')?20:12,''+walk+held+on('chop'),d=>p13({cloth:edCl??=new Cloth(3,5,4.4),dt:d,wind:sw?[-2500,600]:[-300,900],pose:walk?runPose(s.t*5.5):POSE.stand,grip,evil:held?Math.max(.01,1-Math.abs(q-ED.pull)/.4):0}),z)
-  if(show){const ax=3.2+Math.cos(grip)*9,ay=-18.2+Math.sin(grip)*9;c.save();c.translate(bx+ax*u,Y+ay*u+jolt*.3);c.scale(.3*u,.3*u);c.rotate(r);c.scale(-1,1);axeArt(false);c.restore()
+  if(show){const ax=3.2+Math.cos(grip)*9,ay=-18.2+Math.sin(grip)*9;c.save();c.translate(bx+ax*u,Y+ay*u+jolt*.3);c.scale(.3*u,.3*u);c.rotate(r);c.scale(-1,1);b5Axe(false);c.restore()
    c.save();c.translate(bx+ax*u,Y+ay*u);c.scale(u,u);for(const [w,col] of [[5.4,INKC],[3.8,'#5c4d68']]){c.fillStyle=col;c.fillRect(-w/2,-w/2,w,w)}c.restore()}
   if(on('gift')&&s.t>ED.pull)for(let i=0;i<8;i++){const k=(s.t-ED.pull)/.5;if(k>1)break;c.globalAlpha=1-k;box4(bx+(12+(i-3.5)*(2+k*5))*u,Y+(3-Math.sin(k*Math.PI)*(3+i%3*2))*u,u*1.8,u*1.8,'#fff8f4')}c.globalAlpha=1
  }

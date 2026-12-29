@@ -58,12 +58,12 @@ function face(s,g){
  const x=$('face').getContext('2d'),B=s.who==='門番';x.imageSmoothingEnabled=false;x.clearRect(0,0,40,40)
  if(s.who==='天の声'||!s.who)return;let e
  if(s.who==='福引係'){e=faceE.d??={};doll(e,-9999,-9999,10,s.act||'',()=>pClerk({halo:s.act==='trap',up:s.act==='win',fear:s.act==='sweat'||s.act==='gulp',shake:s.act==='gulp'?Math.floor(T*24)%2:0}));x.drawImage(e.cv,COX-14,COY-45+(s.act==='win'?-2:0),30,30,0,0,40,40);return}
- if(B){e=faceE.c;sprite(e,-9999,-9999,330,340,165,160,8,'',()=>bossArt(0,0,.86,T,{}));const w=132/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.56,w,w,0,0,40,40);return}
- if(s.who==='福音の鐘'){e=faceE.g??={};sprite(e,-9999,-9999,220,220,110,120,8,'',()=>bellArt(0,0,1,T,{sw:Math.sin(T*3)*.08}));const w=150/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.58,w,w,0,0,40,40);return}
- if(s.who==='天の目'){e=faceE.h??={};sprite(e,-9999,-9999,200,160,100,80,8,'',()=>hvEye(1.2,T,{a:Math.PI+Math.sin(T)*.5,lid:T%3<.15?1:0}));const w=170/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w/2,w,w,0,0,40,40);return}
- if(s.who==='処刑人'){e=faceE.x??={};sprite(e,-9999,-9999,420,420,220,225,8,'',()=>execArt(faceE.xb??={hp:1,max:1,get t(){return T}}));const w=104/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*1.14,w,w,0,0,40,40);return}
- if(s.who==='鏡の使徒'){const R=mirRef({mode:'move'});e=faceE.m??={};sprite(e,-9999,-9999,300,300,150,150,8,'',()=>glassFrame(1,T,{ref:R}));const w=150/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.52,w,w,0,0,40,40);return}
- if(/射手/.test(s.who)){const L=s.who[0]==='左';e=faceE[L?'l':'r']??={};sprite(e,-9999,-9999,330,330,165,165,8,'',()=>archerArt(0,18,1.12,T,{c:L?1:0,flip:L}));const w=88/PX;x.drawImage(e.cv,e.ax-w*(L?.42:.58),e.ay-w*.8,w,w,0,0,40,40);return}
+ if(B){e=faceE.c;sprite(e,-9999,-9999,370,360,185,170,8,'',()=>b5Gate(0,0,.86,T,{}));const w=132/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.56,w,w,0,0,40,40);return}
+ if(s.who==='福音の鐘'){e=faceE.g??={};sprite(e,-9999,-9999,240,230,120,125,8,'',()=>b5Bell(0,0,1,T,{sw:Math.sin(T*3)*.08}));const w=150/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.58,w,w,0,0,40,40);return}
+ if(s.who==='天の目'){e=faceE.h??={};sprite(e,-9999,-9999,220,180,110,90,8,'',()=>b5Eye(1.05,T,{a:Math.PI+Math.sin(T)*.5,lid:T%3<.15?1:0}));const w=170/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w/2,w,w,0,0,40,40);return}
+ if(s.who==='処刑人'){e=faceE.x??={};sprite(e,-9999,-9999,470,450,250,240,8,'',()=>b5Exec(faceE.xb??={hp:1,max:1,get t(){return T}}));const w=104/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*1.14,w,w,0,0,40,40);return}
+ if(s.who==='鏡の使徒'){const R=mirRef({mode:'move'});e=faceE.m??={};sprite(e,-9999,-9999,400,360,200,180,8,'',()=>b5Glass(.95,T,{boy:1}));const w=150/PX;x.drawImage(e.cv,e.ax-w/2,e.ay-w*.52,w,w,0,0,40,40);return}
+ if(/射手/.test(s.who)){const L=s.who[0]==='左';e=faceE[L?'l':'r']??={};sprite(e,-9999,-9999,390,370,195,190,8,'',()=>b5Archer(0,18,1.12,T,{c:L?1:0,flip:L}));const w=88/PX;x.drawImage(e.cv,e.ax-w*(L?.42:.58),e.ay-w*.8,w,w,0,0,40,40);return}
  const F1=s.who==='ファースト';e=F1?faceE.a:faceE.b;doll(e,-9999,-9999,10,s.who+!!s.low+(s.act==='gift'),d=>F1?pF({cloth:e.h??=new Cloth(4,6,4.6),dt:d,wind:[-160,900],rot:s.low?.16:0}):p13({cloth:e.h??=new Cloth(3,5,4.4),dt:d,wind:[-300,900],pose:POSE.stand,evil:s.act==='gift'?.01:0}))
  const w=F1?34:28,shy=s.act==='shy';x.save();if(shy){x.translate(40,0);x.scale(-1,1)}x.drawImage(e.cv,COX-(F1?15:11)+(s.low?5:0)+(F1?0:shiver()),COY-(F1?47:43)+(s.low?4:0),w,w,0,0,40,40);if(shy){x.fillStyle='#ff6e55';x.fillRect(12,28,4,2);x.fillRect(22,28,4,2)}x.restore();if(s.low){x.globalCompositeOperation='source-atop';x.fillStyle='#1c0e2855';x.fillRect(0,0,40,40);x.globalCompositeOperation='source-over'}
 }

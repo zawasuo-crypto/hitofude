@@ -181,35 +181,4 @@ c.save();c.translate(...HC);c.rotate(-(o.rot||0)*.55);c.scale(.86,.86);headF({sh
 }
 
 // ---- 敵
-function soulArt(x,y,k,t,hit){
- const w=Math.sin(t*7)*4;c.save();c.translate(x,y);c.scale(k,k);const g=c.createRadialGradient(0,0,6,0,0,40);g.addColorStop(0,'#7fe3ff90');g.addColorStop(1,'#7fe3ff00');c.fillStyle=g;c.fillRect(-42,-42,84,84)
- grp([[D(`M-20 4C-22 -16 -8 -24 4 -22C20 -20 24 -4 18 8C16 14 24 ${16+w} 34 ${14+w}C26 ${26+w} 12 24 6 20C2 28 -4 30 -10 26C-8 22 -10 18 -13 16C-18 14 -20 10 -20 4Z`),hit?'#fff':'#c8f4ff',hit?'#fff':'#5fa6dc','#ffffff']],2)
- fl('M-15 -4C-12 -10 -7 -9 -4 -3C-7 1 -12 1 -15 -4Z','#241036');fl('M2 -3C5 -9 10 -10 13 -5C10 0 5 1 2 -3Z','#241036');fl(ell(-9,-4,2,2.6),'#ff3d5a');fl(ell(7.5,-4.4,2,2.6),'#ff3d5a');fl('M-9 6C-4 9 3 9 8 5C6 13 -5 14 -9 6Z','#241036');fl('M-6 7.6L-4 10.6L-2 8.4L0 11L2 8.2L4 10L5 7Z','#fff');c.restore()
-}
-function knightArt(x,y,k,t,o={}){ // 盾を構えた亡霊騎士。左向き
- const s=Math.sin(t*5),b=Math.abs(s)*2;c.save();c.translate(x,y-b);c.scale(k,k);if(o.rot)c.rotate(o.rot)
- grp([[D(`M-14 -30L-${17+s*4} -4L-${26+s*4} 1H-${8+s*3}L-2 -30Z`),'#5d6488','#2c2f4c','#a9b4dc'],[D(`M4 -30L${11+s*4} -4L${2+s*4} 1H${19+s*4}L18 -30Z`),'#4a5074','#24263f',null]],2)
- grp([[D('M10 -84C34 -70 34 -34 30 -14L22 -22L16 -12L8 -24Z'),'#7a2340','#3c0f24','#c14a68']],2)
- grp([[D('M-18 -76C-22 -56 -18 -36 -14 -24L18 -24C24 -40 24 -62 16 -78Z'),'#7b84ac','#3a3f62','#cdd6f4'],[D('M-16 -80C-20 -104 -8 -116 4 -114C20 -112 24 -96 18 -80C10 -74 -8 -74 -16 -80Z'),'#8d97c0','#454b72','#e3eafc'],[D('M4 -112C14 -130 34 -128 40 -112C30 -118 22 -112 16 -104Z'),'#e0384a','#8c1730','#ff9a8a']],2)
- fl('M-17 -98L10 -97L8 -90L-16 -90Z','#140a1c');fl(ell(-10,-94,3.4,2),'#ff4a3a');fl(ell(-1,-93.6,3,1.8),'#ff4a3a');ln('M-14 -86L6 -84','#3a3f62',1.4)
- grp([[D('M12 -60L22 -104L34 -128L30 -100L20 -56Z'),'#d5dcf0','#7c85a8','#fff']],1.8)
- if(!o.broken)grp([[D('M-42 -82C-32 -86 -20 -86 -12 -82C-10 -56 -14 -30 -28 -14C-42 -30 -46 -58 -42 -82Z'),'#c9973c','#6f4318','#ffe6a0']],2.2),fl('M-37 -77C-31 -80 -22 -80 -17 -77C-16 -56 -19 -36 -28 -23C-37 -36 -40 -58 -37 -77Z','#4b2a52'),fl('M-28 -72L-24 -56L-18 -52L-24 -48L-28 -32L-32 -48L-38 -52L-32 -56Z','#ffd769')
- if(o.hit)fl('M-44 -116H40V0H-44Z','#ffffff00');c.restore()
-}
-function eyeArt(x,y,k,t,o={}){
- const f=Math.sin(t*9);c.save();c.translate(x,y);c.scale(k,k);for(const s of [-1,1]){c.save();c.scale(s,1);c.translate(14,-6);c.rotate(-.2+f*.4);grp([[D('M0 0C10 -22 34 -34 56 -28C48 -22 46 -16 47 -10C38 -10 34 -4 33 4C24 2 18 6 15 12C10 8 4 8 0 8Z'),s<0?'#6c2c78':'#8a3a94','#36133f','#d58ae0']],2);c.restore()}
- grp([[ell(0,0,23,22),o.hit?'#fff':'#f7e9ff','#b79ad0','#fff']],2.2);const a=o.a||Math.PI,px=Math.cos(a)*7,py=Math.sin(a)*7;fl(ell(px,py,13,13.5),'#c0243c');fl(ell(px,py,10,10.5),'#ff7a3c');fl(ell(px,py,3.4,8.6),'#1a0510');fl(ell(px-4,py-5,3,3),'#fff');ln('M-20 -8C-14 -6 -14 -2 -19 2M18 -10C13 -8 14 -3 19 0','#d5476a',1.2)
- fl('M-24 -6C-22 -24 22 -24 24 -6C12 -17 -12 -17 -24 -6Z','#5a2266');ln('M-24 -6C-12 -17 12 -17 24 -6',INKA,1.8);if(o.charge)ln(ell(0,0,26+o.charge*8),'rgba(255,90,60,'+o.charge+')',3);c.restore()
-}
-function bossArt(x,y,k,t,o={}){ // 門番：割れた仮面と、浮かぶ両腕
- const f=Math.sin(t*2);c.save();c.translate(x,y+f*5);c.scale(k,k);if(o.rot)c.rotate(o.rot);const h=o.hit
- c.save();c.rotate(t*.35);for(let i=0;i<10;i++){c.rotate(TAU/10);grp([[D('M-7 -96L0 -132L7 -96L0 -88Z'),o.rage?'#ff5a48':'#e6b34a',o.rage?'#8c1730':'#8a531c','#ffeab0']],2)}c.restore();ln(ell(0,0,92),INKA,9);ln(ell(0,0,92),o.rage?'#ff5a48':'#e6b34a',5)
- grp([[D(`M-40 26C-60 70 -44 ${110+f*8} -58 ${140+f*8}C-34 ${126+f*6} -30 134 -20 ${156-f*6}C-8 130 4 128 14 ${150+f*8}C20 128 34 122 56 ${138-f*8}C42 108 60 66 40 26Z`),'#3d2350','#1c0e28','#8f5fb0']],2.6);ln('M-22 50C-30 80 -24 100 -30 118M6 52C8 80 2 100 10 122M26 46C32 70 28 90 36 108','#1c0e28',2)
- grp([[D('M-46 -34C-58 -66 -46 -92 -74 -112C-40 -112 -24 -84 -24 -56Z'),'#54386b','#241234','#a77fc8'],[D('M46 -34C58 -66 46 -92 74 -112C40 -112 24 -84 24 -56Z'),'#54386b','#241234','#a77fc8']],2.6)
- grp([[D('M-50 -30C-46 -66 46 -66 50 -30C54 6 32 44 0 62C-32 44 -54 6 -50 -30Z'),h?'#fff':'#fbf0e2',h?'#fff':'#b79ab0','#fff']],2.8)
- fl('M-42 -20C-32 -34 -12 -26 -6 -8C-18 4 -38 0 -42 -20Z','#1a0a1c');fl('M42 -20C32 -34 12 -26 6 -8C18 4 38 0 42 -20Z','#1a0a1c');for(const s of [-1,1]){fl(ell(s*22,-13,6,7),'#ff3a2c');fl(ell(s*22,-13,2,6),'#ffe08a')}
- fl('M-26 24C-10 32 10 32 26 24C20 42 -20 42 -26 24Z','#1a0a1c');fl('M-22 26L-18 35L-13 28.6L-8 38L-3 30L2 38L7 30L12 37L17 28L21 33L23 25.6Z','#fff');ln('M8 -58L2 -44L12 -36L6 -26M-34 14L-26 8L-24 18','#6d4a63',2);fl('M0 -52L5 -41L0 -32L-5 -41Z','#ff3a4a')
- for(const s of [-1,1]){c.save();c.translate(s*92,34+Math.sin(t*2.4+s)*10);c.scale(s,1);c.rotate(o.charge?-.7*o.charge:0);grp([[D('M-12 -20C6 -28 24 -18 26 -4L40 -12L32 4L46 6L32 14L38 28L22 20C10 28 -8 24 -14 10Z'),h?'#fff':'#c9973c','#6f4318','#ffe6a0']],2.4);c.restore()}
- c.restore()
-}
 function gateArt(x,y,k,open){c.save();c.translate(x,y);c.scale(k,k);const g=c.createRadialGradient(0,-90,10,0,-90,190);g.addColorStop(0,'#fffbe0');g.addColorStop(1,'#fffbe000');c.fillStyle=g;c.fillRect(-200,-290,400,300);grp([[D('M-78 0V-130C-78 -230 78 -230 78 -130V0H54V-128C54 -196 -54 -196 -54 -128V0Z'),'#fffaf0','#cdb6d4','#fff'],[D('M-88 0V-14H-46V0ZM46 0V-14H88V0Z'),'#ffc93f','#b8701a','#fff3b0'],[D('M0 -248L9 -222L30 -214L9 -206L0 -184L-9 -206L-30 -214L-9 -222Z'),'#ffc93f','#c67d1c','#fff3b0']],2.6);fl('M-54 0V-128C-54 -196 54 -196 54 -128V0Z','#fffdf0');ln('M-66 -8V-130C-66 -214 66 -214 66 -130V-8','#ffc93f',3);c.restore()}

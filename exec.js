@@ -76,20 +76,6 @@ function rustHud(X){if(!(A.rust>0))return;const k=clamp(A.rust/RUST.time,0,1);ch
 const exeE={}
 // 処刑人：頭巾の大男。割れた光輪と、鉄の羽、赤い刃の大斧
 // 大斧。原点は握る所
-function axeArt(h){ln('M0 62L0 -104',INKA,13);ln('M0 62L0 -104','#8a4a1c',7);ln('M-1.5 60L-1.5 -100','#c98670',2);grp([[D('M4 -118C-34 -132 -62 -118 -74 -82C-58 -88 -48 -80 -44 -58C-28 -72 -14 -74 4 -70Z'),h?'#fff':'#cdd6f4','#7b84ac','#fff'],[D('M6 -112L30 -96L6 -78Z'),'#7b84ac','#3a3f62','#cdd6f4']],3);ln('M-20 -126C-46 -124 -64 -108 -73 -83C-58 -88 -49 -80 -45 -61','#ff2a3a',5);fl(ell(-4,-94,7,7),'#ffd24a');fl(ell(-4,-94,3.4,3.4),'#ff2a3a')}
-function execArt(b){
- const R=b.hp<b.max*.45||b.dead,h=b.hit>0,t=b.t,up=b.up||0,sw=b.sw||0;b.ua=(b.ua??0)+(up-(b.ua??0))*.4;const m=mix(mix(-.62,.02,b.ua),-2,sw)
- c.translate(0,Math.sin(t*2)*4)
- for(const s of [-1,1])for(let i=0;i<4;i++){c.save();c.scale(s,1);c.translate(34,-34);c.rotate(-1.05+i*.36+Math.sin(t*3+i*.6)*.06);grp([[D(`M0 -6L${76-i*8} -9L${92-i*10} 2L${70-i*8} 7L0 7Z`),i&1?'#7b84ac':'#cdd6f4','#3a3f62','#fff']],2.4);c.restore()}
- c.save();c.translate(0,-92);c.rotate(.18);ln('M-30 2C-26 -10 6 -13 24 -7',INKA,8);ln('M-30 2C-26 -10 6 -13 24 -7',R?'#ff5a48':'#ffd24a',4);ln('M30 2C22 12 -8 13 -20 9',INKA,8);ln('M30 2C22 12 -8 13 -20 9',R?'#ff5a48':'#ffd24a',4);c.restore()
- const f=Math.sin(t*3)*5;grp([[D(`M-46 0C-54 40 -44 66 -52 ${92+f}L-30 ${80-f}L-20 ${100+f}L-2 ${82-f}L14 ${102+f}L28 ${80-f}L50 ${94+f}C44 62 54 40 46 0Z`),h?'#fff':'#5e3230','#241a1e','#8d6f75']],3)
- grp([[D('M-58 -34C-60 -62 60 -62 58 -34C60 0 44 26 0 30C-44 26 -60 0 -58 -34Z'),h?'#fff':'#c98670','#8d6f75','#fde3d0']],3);fl('M-52 -42L-40 -50L34 20L20 26Z','#4a1020');fl('M-10 -10L4 -12L6 2L-8 4Z','#ffd24a')
- grp([[D('M-60 6H60L54 26H-54Z'),'#43363c','#170b1c','#8d6f75']],2.4);fl('M-13 5H13V27H-13Z','#ffd24a');fl('M-7 10H7V22H-7Z','#74181d')
- grp([[D('M-36 -36C-44 -84 -20 -104 0 -110C20 -104 44 -84 36 -36C20 -24 -20 -24 -36 -36Z'),h?'#fff':'#8e1a22','#4a1020','#e8443a']],3);fl('M-27 -72H17V-54H-27Z','#1a0a1c');for(const x of [-18,6]){fl(ell(x,-63,5.6,R?6.4:4),'#ff2a3a');fl(ell(x,-63,2.2,2.6),'#ffe08a')}ln('M-20 -44L-12 -38M-6 -44L-2 -37M10 -44L6 -38','#1a0a1c',3)
- // 大斧
- c.save();c.translate(-60,mix(18,-22,b.ua));c.rotate(m);axeArt(h)
- for(const y of [6,40])grp([[ell(0,y,13,11),h?'#fff':'#c98670','#8d6f75','#fde3d0']],2.4);c.restore()
-}
-const execBossArt=b=>sprite(exeE,b.x,b.y,420,420,220,225,14,(b.hit>0)+b.mode+(b.sw>.5),()=>{c.save();c.rotate(b.mode==='down'?1.15+Math.sin(T*22)*.03:b.mode==='stun'?Math.sin(T*9)*.14:b.dead?b.t0*.5:b.mode==='ram'?.25*Math.min(1,b.mt*1.6):b.mode==='dash'?-.4:0);c.scale(.92,.92);execArt(b);c.restore()})
+const execBossArt=b=>sprite(exeE,b.x,b.y,470,450,250,240,14,(b.hit>0)+b.mode+(b.sw>.5),()=>{c.save();c.rotate(b.mode==='down'?1.15+Math.sin(T*22)*.03:b.mode==='stun'?Math.sin(T*9)*.14:b.dead?b.t0*.5:b.mode==='ram'?.25*Math.min(1,b.mt*1.6):b.mode==='dash'?-.4:0);c.scale(.92,.92);b5Exec(b);c.restore()})
 // 空から下がる鎖（遠くの景色）
 function execBack(){if(STAGE!==4)return;for(let i=0;i<4;i++){const w=VW+160,u=(((i*171-cam.x*.45)%w)+w)%w-80,l=[.3,.46,.22,.38,.27][i]*VH,s=Math.sin(T*.9+i*2)*10,x=cam.x+u;c.globalAlpha=.75;chain(x,cam.y-10,x+s,cam.y+l,0,'#8d6f75',1.25);c.save();c.translate(x+s,cam.y+l+10);c.rotate(s*.02);ln('M0 -4V8C0 24 -18 22 -17 8',INKC,8);ln('M0 -4V8C0 24 -18 22 -17 8','#8d6f75',4);c.restore();c.globalAlpha=1}}

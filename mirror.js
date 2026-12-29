@@ -72,7 +72,7 @@ function mirFx(){
  const path=(P,ls)=>{c.beginPath();P.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0],p[1]));strokes(ls)}
  for(const r of rays){const P=rayPts(r),k=clamp(r.t/RAY.d,0,1);
   const H=r.pr?['#ff2a3a','#ffb09a']:['#3aa0ff','#c8f4ff']
-  for(const q of r.m){const x=q[0]+cam.x,y=q[1],z=Math.min(1,r.t/.15);if(r.eye){c.save();c.translate(x,y);hvEye(.5*z,r.t+q[0],{a:Math.atan2(A.y-54-y,A.x-x),rage:1});c.restore();continue}if(y>-20){fl(ell(x,-2,26*z,6*z),H[0]);fl(ell(x,-2,15*z,3*z),'#fff');continue}c.save();c.translate(x,y);c.rotate(.5+Math.sin(T*2+q[0])*.15);c.scale(z,z);grp([[D('M0 -30L17 0L0 30L-17 0Z'),'#c8f4ff','#5fa6dc','#fff']],3);fl('M-3 -18L6 -2L-1 12L-8 0Z','#fff');c.restore()}
+  for(const q of r.m){const x=q[0]+cam.x,y=q[1],z=Math.min(1,r.t/.15);if(r.eye){c.save();c.translate(x,y);b5Eye(.5*z,r.t+q[0],{a:Math.atan2(A.y-54-y,A.x-x),rage:1});c.restore();continue}if(y>-20){fl(ell(x,-2,26*z,6*z),H[0]);fl(ell(x,-2,15*z,3*z),'#fff');continue}c.save();c.translate(x,y);c.rotate(.5+Math.sin(T*2+q[0])*.15);c.scale(z,z);grp([[D('M0 -30L17 0L0 30L-17 0Z'),'#c8f4ff','#5fa6dc','#fff']],3);fl('M-3 -18L6 -2L-1 12L-8 0Z','#fff');c.restore()}
   if(r.hit){const w=1-(r.t-r.hit)/.2;if(r.cut)P[P.length-1]=[r.cut[0]+cam.x,r.cut[1]];else{const a=P.at(-2),b=P.at(-1);P[P.length-1]=[b[0]+(b[0]-a[0])*2,b[1]+(b[1]-a[1])*2]}path(P,[[INKC,30*w+4],[H[0],26*w],[H[1],14*w],['#fff',7*w]]);continue}
   const lk=r.t>RAY.d-RAY.lock;c.save();c.setLineDash(lk?[]:[14,10]);c.lineDashOffset=-T*160;path(P,[[INKC,lk?9:7],[lk?'#fff':H[0],lk?5:3]]);c.restore()
   // どちらから届くか：最後の光の道を、光の粒が走る
@@ -85,18 +85,12 @@ function mirFx(){
 const glassArt=lk=>{fl('M-22 0L-4 -10L26 0L-4 10Z',INKC);fl('M-18 0L-4 -7L21 0L-4 7Z',lk?'#ff2a3a':'#ff8a5a');fl('M-12 -1L-3 -5L14 -1Z','#fff')}
 // 鏡。中には、裏返しの13が映る
 const mirE={},refE={};let refCl
-function glassFrame(k,t,o={}){
- c.save();c.scale(k,k);if(!o.small)for(const s of [-1,1])for(let i=0;i<4;i++){c.save();c.scale(s,1);c.rotate(-.75+i*.42+Math.sin(t*3+i)*.05);grp([[D(`M48 -9L${112-i*10} -3L${104-i*10} 6L46 9Z`),i&1?'#c8f4ff':'#7fe3ff','#5fa6dc','#fff']],2.4);c.restore()}
- const h=o.hit;grp([[ell(0,0,55,76),o.rage?'#ff6e55':'#ddd6db',o.rage?'#8e1a22':'#7b84ac','#fff'],[D('M-16 -72L0 -104L16 -72L0 -62Z'),'#ffd24a','#a8681c','#fff2a4'],[D('M-13 72L0 94L13 72L0 64Z'),'#ffd24a','#a8681c','#fff2a4']],3)
- const g=ell(0,0,42,62);fl(ell(0,0,45,65),INKC);fl(g,'#1d5f70');c.save();c.clip(g);{fl('M-60 70L-60 0L60 -70L60 0Z','#2c8c94');fl('M-60 20L-60 0L60 -70L60 -52Z','#5fa6dc');if(o.ref){c.imageSmoothingEnabled=false;const w=96;c.save();c.scale(-1,1);c.drawImage(o.ref,COX-24,COY-46,48,50,-w/2,-50,w,100);c.restore()}fl('M-34 -40L-22 -52L-30 4L-38 14Z','#c8f4ff');if(h){c.globalAlpha=.4;fl(g,'#fff');c.globalAlpha=1}}
- if(o.rage){ln('M-8 -60L2 -30L-14 -8L6 14L-6 60M2 -30L38 -18M6 14L40 34M-14 -8L-42 4',INKC,4);ln('M-8 -60L2 -30L-14 -8L6 14L-6 60M2 -30L38 -18M6 14L40 34M-14 -8L-42 4','#fff',1.8)}c.restore();for(let i=0;i<8;i++){const a=i*TAU/8+.39;fl(ell(Math.cos(a)*50,Math.sin(a)*70,4,4),'#7fe3ff')}c.restore()
-}
 let refT=0
 function mirRef(b){
  const n=Math.floor(T*12);if(refT!==n||!refE.cv){refT=n;const q=DT;DT=.08;doll(refE,-9999,-9999,60,n+'',d=>p13({cloth:refCl??=new Cloth(3,5,4.4),dt:d,wind:[-1500,900],pose:b.mode==='ram'||b.mode==='dash'?runPose(T*14):['laser','shard','copy'].includes(b.mode)?POSE.g1||POSE.stand:runPose(T*8),glow:true}));DT=q
   const e=refE.o??=document.createElement('canvas');e.width=refE.cv.width;e.height=refE.cv.height;const x=e.getContext('2d');x.drawImage(refE.cv,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#7fe3ff66';x.fillRect(0,0,e.width,e.height)}return refE.o
 }
-const mirBossArt=b=>{const R=mirRef(b);sprite(mirE,b.x,b.y,330,330,165,165,14,(b.hit>0)+b.mode,()=>{c.save();c.translate(0,Math.sin(b.t*2)*4);c.rotate(b.mode==='down'?1.2+Math.sin(T*22)*.03:b.mode==='stun'?Math.sin(T*9)*.14:b.dead?b.t0*.6:b.mode==='ram'?.25*Math.min(1,b.mt*1.6):b.mode==='dash'?-.4:Math.sin(b.t*1.3)*.06);glassFrame(.98,b.t,{hit:b.hit>0,rage:b.hp<b.max*.45||b.dead,ref:R});c.restore()})}
+const mirBossArt=b=>{const R=mirRef(b);sprite(mirE,b.x,b.y,440,400,220,200,14,(b.hit>0)+b.mode,()=>{c.save();c.translate(0,Math.sin(b.t*2)*4);c.rotate(b.mode==='down'?1.2+Math.sin(T*22)*.03:b.mode==='stun'?Math.sin(T*9)*.14:b.dead?b.t0*.6:b.mode==='ram'?.25*Math.min(1,b.mt*1.6):b.mode==='dash'?-.4:Math.sin(b.t*1.3)*.06);b5Glass(1.1,b.t,{hit:b.hit>0,rage:b.hp<b.max*.45||b.dead,boy:1});c.restore()})}
 // 磨かれた床に、上の景色が映る
 function floorMirror(){
  if(STAGE!==3)return;const y=Math.round((22-cam.y)/PX)+0,top=Math.round(-cam.y/PX),h=Math.min(LH-y,top);if(h<4)return;const e=floorMirror.e??=document.createElement('canvas');if(e.width!==LW||e.height!==h){e.width=LW;e.height=h}const x=e.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(lo,0,top-h,LW,h,0,0,LW,h);x.globalCompositeOperation='source-over'

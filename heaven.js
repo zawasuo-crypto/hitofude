@@ -58,24 +58,10 @@ function hvBoss(b,g,go,next,rage,hx,by){
  return b.mode==='end'
 }
 // ---- 絵
-function hvEye(k,t,o={}){ // 目玉ひとつ
- c.save();c.scale(k,k);const l=o.lid||0;grp([[D('M-64 0C-40 -46 40 -46 64 0C40 46 -40 46 -64 0Z'),o.hit?'#fff':'#fffdf0','#e6dce8','#fff']],3);c.save();c.clip(D('M-62 0C-39 -43 39 -43 62 0C39 43 -39 43 -62 0Z'))
- const a=o.a??Math.PI,x=Math.cos(a)*18,y=Math.sin(a)*11;fl(ell(x,y,30,30),INKC);fl(ell(x,y,27,27),o.rage?'#ff2a3a':'#ffc53a');fl(ell(x,y,20,20),o.rage?'#8e1a22':'#bf7f1c');for(let i=0;i<8;i++){c.save();c.translate(x,y);c.rotate(i*TAU/8+t*.6);fl('M0 -26L3 -14L-3 -14Z','#fff2a4');c.restore()}fl(ell(x,y,8,14),'#1a0a1c');fl(ell(x-8,y-9,5,5),'#fff')
- if(l>.02){fl(`M-70 -50H70V${-46+l*46}C40 ${-40+l*62} -40 ${-40+l*62} -70 ${-46+l*46}Z`,'#dfab36');ln(`M-70 ${-46+l*46}C-40 ${-40+l*62} 40 ${-40+l*62} 70 ${-46+l*46}`,INKC,5);fl(`M-70 50H70V${46-l*40}C40 ${40-l*46} -40 ${40-l*46} -70 ${46-l*40}Z`,'#ecc452');ln(`M-70 ${46-l*40}C-40 ${40-l*46} 40 ${40-l*46} 70 ${46-l*40}`,INKC,5)}
- c.restore();ln('M-64 0C-40 -46 40 -46 64 0',INKC,9);ln('M-64 0C-40 -46 40 -46 64 0','#ffd24a',4.4);ln('M-64 0C-40 46 40 46 64 0',INKC,8);ln('M-64 0C-40 46 40 46 64 0','#dfab36',3.6);c.restore()
-}
-function hvArt(b){
- const R=b.hp<b.max*.5||b.dead,t=b.t,h=b.hit>0,a=b.a13??Math.PI,W=['#fffaf4','#cbbccc','#ffe672','#dfab36','#ffffff','#e6dce8'];c.translate(0,Math.sin(t*2)*4)
- for(const [r,s,y] of [[-.75,.86,-20],[.05,.72,4],[.8,.58,26]])for(const q of [-1,1]){c.save();c.scale(q,1);c.translate(36,y);c.rotate(r+Math.sin(t*3+r*2)*.09);c.scale(-s,s);wingArt(Math.sin(t*3+r)*.6,q<0,W);c.restore()}
- const ring=(w,hh,rot,n,sp)=>{c.save();c.rotate(rot);const d=ell(0,0,w,hh);ln(d,INKC,12);ln(d,R?'#ff9a2e':'#ffd24a',7);ln(d,'#fff2a4',2);for(let i=0;i<n;i++){const u=i*TAU/n+t*sp,x=Math.cos(u)*w,y=Math.sin(u)*hh;fl(ell(x,y,9,7),INKC);fl(ell(x,y,7,5),'#fff');fl(ell(x-1.5,y,3,3.6),R?'#ff2a3a':'#2b2560')}c.restore()}
- ring(98,34,.5+Math.sin(t*.7)*.12,6,.8);ring(98,34,-.5-Math.sin(t*.7)*.12,6,-.8)
- hvEye(1,t,{a,lid:b.lid,hit:h,rage:R});grp([[D('M0 -84L9 -62L0 -46L-9 -62Z'),'#ffd24a','#a8681c','#fff2a4'],[D('M0 84L8 64L0 46L-8 64Z'),'#ffd24a','#a8681c','#fff2a4']],2.4)
- if(R)ln('M-30 -30L-18 -14L-26 4M34 -24L24 -8L36 10','#8e1a22',3)
-}
 const hvE={}
 function hvBossArt(b){
  b.a13=Math.atan2(A.y-54-b.y,A.x-b.x);
- sprite(hvE,b.x,b.y,440,400,220,200,14,(b.hit>0)+b.mode+(b.lid>.9),()=>{c.save();c.rotate(b.mode==='down'?.5+Math.sin(T*22)*.03:b.mode==='stun'||b.mode==='end'?Math.sin(T*9)*.1:b.dead?b.t0*.5:b.mode==='ram'?.2*Math.min(1,b.mt*1.6):0);c.scale(.95,.95);hvArt(b);c.restore()})
+ sprite(hvE,b.x,b.y,460,440,230,220,14,(b.hit>0)+b.mode+(b.lid>.9),()=>{c.save();c.rotate(b.mode==='down'?.5+Math.sin(T*22)*.03:b.mode==='stun'||b.mode==='end'?Math.sin(T*9)*.1:b.dead?b.t0*.5:b.mode==='ram'?.2*Math.min(1,b.mt*1.6):0);c.scale(.95,.95);b5Heaven(b);c.restore()})
  // 闇の力を弾く光の壁。当たった向きに一瞬だけ見える
  {const k=(T-(b.bt??-9))/.28;if(k<1&&b.mode!=='end')for(const [w,col] of [[15,INKC],[10,'#8f5fb0'],[6,'#d58ae0'],[2.4,'#fff']]){c.beginPath();c.arc(b.x,b.y,112,b.ba-.85,b.ba+.85);c.lineWidth=w*(1-k*.7);c.strokeStyle=col;c.stroke()}}
  for(const s of b.cuts||[]){s.t+=DT;const k=s.t/.45;if(k>=1)continue;const L=(s.big?420:150)*ease(Math.min(1,k*3)),w=(s.big?34:15)*(1-k);c.save();c.translate(b.x,b.y);c.rotate(s.a);for(const [q,col] of [[1.5,INKC],[1.2,'#dfab36'],[.8,'#ffd24a'],[.4,'#fff']]){c.fillStyle=col;c.beginPath();c.moveTo(-L,0);c.quadraticCurveTo(0,-w*q,L,0);c.quadraticCurveTo(0,w*q,-L,0);c.fill()}c.restore()}
